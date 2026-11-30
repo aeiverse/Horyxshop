@@ -10,7 +10,7 @@ window.HORYX_CONFIG = {
   // URL de la app web de Google Apps Script (termina en /exec).
   // Vacío = la tienda funciona con los datos de respaldo de abajo y
   // los pedidos se envían por WhatsApp.
-  appsScriptUrl: "",
+  appsScriptUrl: "https://script.google.com/macros/s/AKfycbytcPWg47fZYdDT87tAi9Qf3Kg3jrmi1y5b6TLsFQoC54tVCKE6n8bhQN3LSjUyxn0vcw/exec",
 
   // Enlace de pago de Nequi Negocios.
   paymentUrl: "",
