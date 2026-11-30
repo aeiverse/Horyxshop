@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HORYX · Joyería en memoria de tu mascota</title>
+  <meta name="description" content="Collares y pulseras personalizados con la foto de tu mascota. Un recuerdo para llevar siempre contigo. Preventa con entregas desde el 15 de diciembre.">
+  <meta property="og:title" content="HORYX · Para que su recuerdo te acompañe siempre">
+  <meta property="og:description" content="Collares y pulseras con la foto de tu mascota. Preventa, unidades limitadas.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#F6F3EE">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <div class="announce" id="announce">
+    <span id="announce-text">Preventa · Entregas desde el 15 de diciembre · Unidades limitadas</span>
+  </div>
+
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a href="#top" class="logo" aria-label="HORYX inicio">
+        <!-- Reemplaza por el logo: <img src="assets/img/logo.svg" alt="HORYX"> -->
+        <span class="logo-word">HORYX</span>
+      </a>
+      <nav class="nav" aria-label="Principal">
+        <a href="#historia">Historia</a>
+        <a href="#piezas">Piezas</a>
+        <a href="#preventa">Preventa</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+      <button class="cart-btn" id="cart-open" aria-label="Abrir carrito">
+        <span>Bolsa</span>
+        <span class="cart-count" id="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-media" id="hero-media" aria-label="Galería del proceso"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content wrap">
+        <p class="eyebrow">En memoria de quienes nos enseñaron a amar</p>
+        <h1>Para que su recuerdo<br><em>te acompañe siempre.</em></h1>
+        <p class="hero-sub">Collares y pulseras con la foto de tu mascota, hechos a mano, uno por uno.</p>
+        <div class="hero-actions">
+          <a href="#piezas" class="btn btn-light">Reservar mi pieza</a>
+          <a href="#historia" class="link-light">Conoce nuestra historia</a>
+        </div>
+      </div>
+      <div class="hero-dots" id="hero-dots"></div>
+    </section>
+
+    <!-- HISTORIA -->
+    <section class="section story" id="historia">
+      <div class="wrap story-grid">
+        <div class="media-ph tall" data-label="Foto de [Nombre] y [Nombre]"></div>
+        <div class="story-text">
+          <p class="eyebrow gold">Nuestra historia</p>
+          <h2>HORYX nació de dos nombres.</h2>
+          <p>[Nombre] y [Nombre] fueron parte de nuestra familia durante años. Cuando se fueron, nos dimos cuenta de que lo que más queríamos era tenerlos cerca, en algo que pudiéramos llevar puesto todos los días.</p>
+          <p>Así empezamos a crear piezas con su imagen. Hoy hacemos lo mismo para otras familias: tomamos la foto de tu compañero y la convertimos en un recuerdo pequeño, discreto y para siempre.</p>
+          <p class="signature">Con cariño, la familia HORYX</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROCESO -->
+    <section class="section process">
+      <div class="wrap">
+        <p class="eyebrow gold center">Cómo se hace</p>
+        <h2 class="center">Cada pieza empieza con una foto</h2>
+        <ol class="steps">
+          <li>
+            <div class="media-ph" data-label="Foto o video: elegir la foto"></div>
+            <span class="step-n">01</span>
+            <h3>Nos compartes su foto</h3>
+            <p>Elige la imagen que mejor lo recuerde. Te ayudamos a escoger la que se verá más nítida.</p>
+          </li>
+          <li>
+            <div class="media-ph" data-label="Foto o video: elaboración del dije"></div>
+            <span class="step-n">02</span>
+            <h3>Elaboramos tu dije</h3>
+            <p>Trabajamos cada dije a mano y revisamos el detalle antes de montarlo.</p>
+          </li>
+          <li>
+            <div class="media-ph" data-label="Foto o video: empaque"></div>
+            <span class="step-n">03</span>
+            <h3>Lo empacamos para ti</h3>
+            <p>Llega en su caja, listo para guardarse o para regalar a alguien que también lo extraña.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- PIEZAS -->
+    <section class="section products" id="piezas">
+      <div class="wrap">
+        <p class="eyebrow gold center">Preventa</p>
+        <h2 class="center">Las piezas</h2>
+        <p class="lead center" id="products-lead">Primera producción limitada. Reserva hoy y recibe a partir del 15 de diciembre.</p>
+
+        <div class="soldout-banner" id="soldout-banner" hidden>
+          <p><strong>La preventa está agotada.</strong> Estamos preparando una nueva producción. Déjanos tus datos y te avisamos primero.</p>
+          <button class="btn btn-outline" data-waitlist="Todos">Avísame</button>
+        </div>
+
+        <div class="product-grid" id="product-grid"><!-- render JS --></div>
+      </div>
+    </section>
+
+    <!-- PREVENTA -->
+    <section class="section how" id="preventa">
+      <div class="wrap">
+        <p class="eyebrow gold center">Cómo funciona la preventa</p>
+        <h2 class="center">Reservar es sencillo</h2>
+        <div class="how-grid">
+          <div><span class="step-n">I</span><h3>Reserva</h3><p>Elige tu pieza, completa tus datos y sube la foto de tu mascota.</p></div>
+          <div><span class="step-n">II</span><h3>Paga con Nequi</h3><p>Te damos el enlace de pago y tu número de pedido. Envíanos el comprobante por WhatsApp.</p></div>
+          <div><span class="step-n">III</span><h3>Producimos</h3><p>Confirmamos la foto contigo y empezamos a elaborar tu pieza.</p></div>
+          <div><span class="step-n">IV</span><h3>Recibes</h3><p id="how-delivery">Despachamos a toda Colombia a partir del 15 de diciembre.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PREGUNTAS -->
+    <section class="section faq" id="preguntas">
+      <div class="wrap narrow">
+        <p class="eyebrow gold center">Preguntas frecuentes</p>
+        <h2 class="center">Lo que suelen preguntarnos</h2>
+        <details>
+          <summary>¿Qué foto debo enviar?</summary>
+          <p>Una foto clara, con buena luz, donde se vea bien la carita de tu mascota. Si no estás seguro, envíanos varias y te recomendamos la mejor.</p>
+        </details>
+        <details>
+          <summary>¿Puedo poner una mascota diferente en cada dije?</summary>
+          <p>Sí. Si tu pulsera o tu set tiene varios dijes, puedes subir una foto para cada uno y contarnos en las notas cuál va en cada dije.</p>
+        </details>
+        <details>
+          <summary>¿Cuándo recibo mi pedido?</summary>
+          <p id="faq-delivery">Esta es una preventa: empezamos a despachar el 15 de diciembre, en el orden en que se confirmaron los pagos.</p>
+        </details>
+        <details>
+          <summary>¿Cómo pago?</summary>
+          <p>Con el enlace de pago de Nequi Negocios. Al terminar tu reserva te mostramos el enlace y tu número de pedido.</p>
+        </details>
+        <details>
+          <summary>¿Hacen envíos a toda Colombia?</summary>
+          <p>Sí. El valor del envío depende de tu ciudad y te lo confirmamos por WhatsApp antes de despachar.</p>
+        </details>
+        <details>
+          <summary>¿De qué material son las piezas?</summary>
+          <p>[Material de la cadena, la pulsera y los dijes. Recomendaciones de cuidado.]</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span class="logo-word small">HORYX</span>
+      <p>Hecho a mano en Colombia, en memoria de [Nombre] y [Nombre].</p>
+      <div class="footer-links" id="footer-links"></div>
+    </div>
+  </footer>
+
+  <!-- CARRITO -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-label="Tu bolsa" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Tu bolsa</h2>
+      <button class="icon-btn" id="cart-close" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="drawer-body" id="cart-body"></div>
+    <div class="drawer-foot" id="cart-foot"></div>
+  </aside>
+
+  <!-- CHECKOUT -->
+  <div class="modal" id="checkout" hidden role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+    <div class="modal-card">
+      <button class="icon-btn modal-close" data-close aria-label="Cerrar">&times;</button>
+      <div id="checkout-form-view">
+        <p class="eyebrow gold">Reserva</p>
+        <h2 id="checkout-title">Datos de tu pedido</h2>
+        <div class="checkout-summary" id="checkout-summary"></div>
+        <form id="checkout-form" novalidate>
+          <fieldset>
+            <legend>Tu mascota</legend>
+            <label>Nombre de tu(s) mascota(s)
+              <input name="mascota" required autocomplete="off" placeholder="Ej. Luna">
+            </label>
+            <label>Fotos para los dijes <span class="hint" id="photo-hint">Hasta 4 fotos</span>
+              <input type="file" name="fotos" id="photos" accept="image/*" multiple>
+            </label>
+            <div class="photo-previews" id="photo-previews"></div>
+            <label>Notas <span class="hint">Qué foto va en cada dije, detalles que quieras contarnos</span>
+              <textarea name="notas" rows="2"></textarea>
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>Tus datos</legend>
+            <label>Nombre completo<input name="nombre" required autocomplete="name"></label>
+            <div class="row2">
+              <label>Celular (WhatsApp)<input name="celular" required inputmode="tel" autocomplete="tel" placeholder="300 123 4567"></label>
+              <label>Correo<input name="correo" type="email" required autocomplete="email"></label>
+            </div>
+            <label>Cédula <span class="hint">Para la guía de envío</span><input name="cedula" inputmode="numeric"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Envío</legend>
+            <div class="row2">
+              <label>Departamento<select name="departamento" id="departamento" required></select></label>
+              <label>Ciudad / Municipio<input name="ciudad" required autocomplete="address-level2"></label>
+            </div>
+            <label>Dirección<input name="direccion" required autocomplete="street-address" placeholder="Calle, número, apto, barrio"></label>
+          </fieldset>
+          <label class="check">
+            <input type="checkbox" name="acepto" required>
+            <span id="terms-text">Entiendo que es una preventa y mi pedido se despacha a partir del 15 de diciembre, una vez confirmado el pago.</span>
+          </label>
+          <p class="form-error" id="form-error" role="alert"></p>
+          <button type="submit" class="btn btn-dark block" id="submit-btn">Confirmar reserva</button>
+        </form>
+      </div>
+      <div id="checkout-done-view" hidden></div>
+    </div>
+  </div>
+
+  <!-- LISTA DE ESPERA -->
+  <div class="modal" id="waitlist" hidden role="dialog" aria-modal="true" aria-labelledby="waitlist-title">
+    <div class="modal-card small">
+      <button class="icon-btn modal-close" data-close aria-label="Cerrar">&times;</button>
+      <div id="waitlist-view">
+        <p class="eyebrow gold">Nueva producción</p>
+        <h2 id="waitlist-title">Te avisamos primero</h2>
+        <p class="muted">Déjanos tus datos y te escribimos cuando haya nuevas unidades.</p>
+        <form id="waitlist-form">
+          <input type="hidden" name="producto">
+          <label>Nombre<input name="nombre" required autocomplete="name"></label>
+          <label>Celular (WhatsApp)<input name="celular" required inputmode="tel" autocomplete="tel"></label>
+          <button class="btn btn-dark block" type="submit">Avísame</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

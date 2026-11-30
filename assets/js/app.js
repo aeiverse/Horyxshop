@@ -1,0 +1,607 @@
+/* HORYX · Tienda de preventa */
+(function () {
+  "use strict";
+
+  const CFG = window.HORYX_CONFIG || {};
+  const CART_KEY = "horyx_cart_v1";
+  const MAX_PHOTOS = 4;
+
+  // ---------- Estado ----------
+  const state = {
+    products: clone(CFG.products || {}),
+    materials: clone(CFG.materials || {}),
+    recipes: clone(CFG.recipes || {}),
+    settings: {
+      mode: CFG.mode || "preventa",
+      deliveryDate: CFG.deliveryDate || "15 de diciembre",
+      turnaround: CFG.turnaround || "5 a 7 días hábiles",
+      paymentUrl: CFG.paymentUrl || "",
+      whatsapp: CFG.whatsapp || "",
+      shippingCost: (CFG.shipping && CFG.shipping.cost) || 0,
+      shippingNote: (CFG.shipping && CFG.shipping.note) || "",
+      lowStock: CFG.lowStockThreshold || 5
+    },
+    cart: loadCart(),
+    braceletChoice: "Pulsera 3 dijes",
+    photos: []
+  };
+
+  // Tarjetas del catálogo (textos de la web)
+  const CARDS = [
+    {
+      key: "collar",
+      title: "Collar",
+      codes: ["Collar"],
+      desc: "Cadena delicada con un dije que lleva la foto de tu mascota. Para tenerlo cerca del corazón.",
+      includes: ["1 dije con su foto", "Caja de regalo"],
+      label: "Foto del collar"
+    },
+    {
+      key: "set",
+      title: "Set Recuerdo",
+      codes: ["Set Recuerdo"],
+      featured: true,
+      badge: "El más elegido",
+      desc: "El collar y la pulsera de tres dijes juntos, con un precio especial.",
+      includes: ["Collar con 1 dije", "Pulsera con 3 dijes", "Caja de regalo"],
+      label: "Foto del set"
+    },
+    {
+      key: "pulsera",
+      title: "Pulsera",
+      codes: ["Pulsera 1 dije", "Pulsera 2 dijes", "Pulsera 3 dijes"],
+      options: ["1 dije", "2 dijes", "3 dijes"],
+      desc: "Elige uno, dos o tres dijes: uno por cada compañero, o varias fotos del mismo.",
+      includes: ["Hasta 3 dijes con sus fotos", "Caja de regalo"],
+      label: "Foto de la pulsera"
+    }
+  ];
+
+  const SHORT = {
+    "Collar": "Collar · 1 dije",
+    "Pulsera 1 dije": "Pulsera · 1 dije",
+    "Pulsera 2 dijes": "Pulsera · 2 dijes",
+    "Pulsera 3 dijes": "Pulsera · 3 dijes",
+    "Set Recuerdo": "Set Recuerdo"
+  };
+  const DIJES = { "Collar": 1, "Pulsera 1 dije": 1, "Pulsera 2 dijes": 2, "Pulsera 3 dijes": 3, "Set Recuerdo": 4 };
+
+  const DEPARTAMENTOS = ["Amazonas", "Antioquia", "Arauca", "Atlántico", "Bogotá D.C.", "Bolívar", "Boyacá", "Caldas", "Caquetá", "Casanare", "Cauca", "Cesar", "Chocó", "Córdoba", "Cundinamarca", "Guainía", "Guaviare", "Huila", "La Guajira", "Magdalena", "Meta", "Nariño", "Norte de Santander", "Putumayo", "Quindío", "Risaralda", "San Andrés y Providencia", "Santander", "Sucre", "Tolima", "Valle del Cauca", "Vaupés", "Vichada"];
+
+  // ---------- Utilidades ----------
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
+  function money(n) { return "$" + Math.round(n || 0).toLocaleString("es-CO"); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function price(code) { return (state.products[code] && Number(state.products[code].price)) || 0; }
+  function toast(msg) {
+    const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+  function loadCart() {
+    try { return JSON.parse(localStorage.getItem(CART_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function saveCart() {
+    try { localStorage.setItem(CART_KEY, JSON.stringify(state.cart)); } catch (e) { /* sin almacenamiento */ }
+  }
+  function cartCount() { return Object.values(state.cart).reduce((a, b) => a + b, 0); }
+  function subtotal(cart) { return Object.entries(cart || state.cart).reduce((s, [c, q]) => s + price(c) * q, 0); }
+  function isPreorder() { return state.settings.mode !== "tienda"; }
+
+  // ---------- Disponibilidad ----------
+  // Cuántas unidades más de `code` se pueden agregar dado el carrito `cart`.
+  function remaining(code, cart) {
+    cart = cart || state.cart;
+    const p = state.products[code];
+    if (!p || p.active === false) return 0;
+    let cap = Math.max(0, Number(p.available || 0) - (cart[code] || 0));
+    const recipe = state.recipes[code];
+    if (recipe && Object.keys(state.materials).length) {
+      const used = materialUse(cart);
+      for (const [mat, per] of Object.entries(recipe)) {
+        if (!per) continue;
+        const left = Number(state.materials[mat] || 0) - (used[mat] || 0);
+        cap = Math.min(cap, Math.floor(left / per));
+      }
+    }
+    return Math.max(0, cap);
+  }
+  function materialUse(cart) {
+    const used = {};
+    for (const [code, qty] of Object.entries(cart)) {
+      const r = state.recipes[code] || {};
+      for (const [mat, per] of Object.entries(r)) used[mat] = (used[mat] || 0) + per * qty;
+    }
+    return used;
+  }
+  function stockOf(code) { return remaining(code, {}); }
+  function cartFeasible(cart) {
+    const used = materialUse(cart);
+    for (const [mat, u] of Object.entries(used)) if (u > Number(state.materials[mat] || 0)) return false;
+    for (const [code, q] of Object.entries(cart)) {
+      const p = state.products[code];
+      if (!p || p.active === false || q > Number(p.available || 0)) return false;
+    }
+    return true;
+  }
+  function allSoldOut() { return Object.keys(state.products).every(c => stockOf(c) <= 0); }
+
+  // ---------- Catálogo remoto ----------
+  async function loadCatalog() {
+    if (!CFG.appsScriptUrl) return;
+    try {
+      const res = await fetch(CFG.appsScriptUrl + "?action=catalog&t=" + Date.now());
+      const data = await res.json();
+      applyCatalog(data);
+    } catch (e) {
+      console.warn("No se pudo leer el catálogo, usando datos de respaldo.", e);
+    }
+  }
+  function applyCatalog(data) {
+    if (!data || !data.ok) return;
+    if (data.products) {
+      for (const [code, p] of Object.entries(data.products)) {
+        state.products[code] = Object.assign({}, state.products[code] || {}, p);
+      }
+    }
+    if (data.materials) state.materials = data.materials;
+    if (data.recipes) state.recipes = data.recipes;
+    const s = data.settings || {};
+    if (s.modo) state.settings.mode = String(s.modo).toLowerCase();
+    if (s.fecha_entrega) state.settings.deliveryDate = s.fecha_entrega;
+    if (s.tiempo_produccion) state.settings.turnaround = s.tiempo_produccion;
+    if (s.enlace_pago) state.settings.paymentUrl = s.enlace_pago;
+    if (s.whatsapp) state.settings.whatsapp = String(s.whatsapp).replace(/\D/g, "");
+    if (s.envio_costo !== undefined && s.envio_costo !== "") state.settings.shippingCost = Number(s.envio_costo) || 0;
+    if (s.envio_nota) state.settings.shippingNote = s.envio_nota;
+    if (s.mostrar_quedan_desde) state.settings.lowStock = Number(s.mostrar_quedan_desde) || state.settings.lowStock;
+    clampCart();
+    renderAll();
+  }
+  function clampCart() {
+    // Si el stock bajó mientras el cliente tenía cosas en la bolsa, ajustamos.
+    let changed = false;
+    for (const code of Object.keys(state.cart)) {
+      if (!state.products[code]) { delete state.cart[code]; changed = true; }
+    }
+    while (!cartFeasible(state.cart) && cartCount() > 0) {
+      const last = Object.keys(state.cart).pop();
+      state.cart[last]--; if (state.cart[last] <= 0) delete state.cart[last];
+      changed = true;
+    }
+    if (changed) { saveCart(); toast("Actualizamos tu bolsa según las unidades disponibles."); }
+  }
+
+  // ---------- Textos según modo ----------
+  function applyModeTexts() {
+    const d = state.settings.deliveryDate;
+    if (isPreorder()) {
+      $("#announce-text").textContent = `Preventa · Entregas desde el ${d} · Unidades limitadas`;
+      $("#products-lead").textContent = `Primera producción limitada. Reserva hoy y recibe a partir del ${d}.`;
+      $("#how-delivery").textContent = `Despachamos a toda Colombia a partir del ${d}.`;
+      $("#faq-delivery").textContent = `Esta es una preventa: empezamos a despachar el ${d}, en el orden en que se confirmaron los pagos.`;
+      $("#terms-text").textContent = `Entiendo que es una preventa y mi pedido se despacha a partir del ${d}, una vez confirmado el pago.`;
+    } else {
+      const t = state.settings.turnaround;
+      $("#announce-text").textContent = `Hecho a mano · Listo en ${t} · Envíos a toda Colombia`;
+      $("#products-lead").textContent = `Cada pieza se hace por encargo y está lista en ${t}.`;
+      $("#how-delivery").textContent = `Tu pieza está lista en ${t} y la enviamos a toda Colombia.`;
+      $("#faq-delivery").textContent = `Cada pieza se hace por encargo. Está lista en ${t} después de confirmar el pago y la foto.`;
+      $("#terms-text").textContent = `Entiendo que mi pieza se elabora por encargo y está lista en ${t} después de confirmado el pago.`;
+      const ey = $("#piezas .eyebrow"); if (ey) ey.textContent = "Colección";
+      const pv = $("#preventa .eyebrow"); if (pv) pv.textContent = "Cómo funciona";
+    }
+  }
+
+  // ---------- Hero ----------
+  function renderHero() {
+    const media = $("#hero-media"), dots = $("#hero-dots");
+    const slides = (CFG.hero && CFG.hero.length) ? CFG.hero : [{ type: "placeholder", caption: "" }];
+    media.innerHTML = slides.map((s, i) => {
+      const cls = "hero-slide" + (i === 0 ? " active" : "");
+      if (s.type === "video") return `<div class="${cls}"><video src="${esc(s.src)}" ${s.poster ? `poster="${esc(s.poster)}"` : ""} autoplay muted loop playsinline></video></div>`;
+      if (s.type === "image") return `<div class="${cls}"><img src="${esc(s.src)}" alt="${esc(s.caption || "")}"></div>`;
+      return `<div class="${cls} placeholder"><span>${esc(s.caption ? "Video / foto · " + s.caption : "Video del proceso")}</span></div>`;
+    }).join("");
+    if (slides.length < 2) return;
+    dots.innerHTML = slides.map((_, i) => `<button aria-label="Ver imagen ${i + 1}" class="${i === 0 ? "active" : ""}"></button>`).join("");
+    let i = 0;
+    const go = n => {
+      i = n;
+      $$(".hero-slide", media).forEach((el, k) => el.classList.toggle("active", k === i));
+      $$("button", dots).forEach((el, k) => el.classList.toggle("active", k === i));
+    };
+    $$("button", dots).forEach((b, k) => b.addEventListener("click", () => { go(k); restart(); }));
+    let timer;
+    const restart = () => { clearInterval(timer); timer = setInterval(() => go((i + 1) % slides.length), 5500); };
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) restart();
+  }
+
+  // ---------- Productos ----------
+  function stockNote(n) {
+    if (n <= 0) return { cls: "out", text: isPreorder() ? "Agotado · Nueva producción pronto" : "Agotado por ahora" };
+    if (n <= state.settings.lowStock) return { cls: "low", text: n === 1 ? "Queda 1 unidad" : `Quedan ${n} unidades` };
+    return { cls: "", text: isPreorder() ? "Disponible en preventa" : "Disponible" };
+  }
+
+  function renderProducts() {
+    const grid = $("#product-grid");
+    grid.innerHTML = CARDS.map(card => {
+      const visible = card.codes.filter(c => state.products[c] && state.products[c].active !== false);
+      if (!visible.length) return "";
+      let code = card.codes[0];
+      if (card.key === "pulsera") {
+        if (!visible.includes(state.braceletChoice)) state.braceletChoice = visible[visible.length - 1];
+        code = state.braceletChoice;
+      }
+      const n = remaining(code);
+      const cardOut = card.codes.every(c => stockOf(c) <= 0);
+      let note = stockNote(cardOut ? 0 : stockOf(code));
+      if (!cardOut && n <= 0 && stockOf(code) > 0) note = { cls: "low", text: "Sin más unidades con lo que ya tienes en tu bolsa" };
+      let priceHtml = `<span class="price">${money(price(code))}</span>`;
+      if (card.key === "set") {
+        const separate = price("Collar") + price("Pulsera 3 dijes");
+        const save = separate - price(code);
+        if (save > 0) priceHtml += `<span class="price-old">${money(separate)}</span><span class="saving">Ahorras ${money(save)}</span>`;
+      }
+      if (card.key === "pulsera") {
+        const extra = price("Pulsera 2 dijes") - price("Pulsera 1 dije");
+        if (extra > 0) priceHtml += `<span class="saving">+${money(extra)} por dije adicional</span>`;
+      }
+      const options = card.options ? `<div class="options" role="group" aria-label="Número de dijes">${card.codes.map((c, k) => {
+        if (!state.products[c] || state.products[c].active === false) return "";
+        const out = stockOf(c) <= 0;
+        return `<button type="button" data-choose="${esc(c)}" class="${c === code ? "selected" : ""}" ${out ? "disabled" : ""} aria-pressed="${c === code}">${esc(card.options[k])}<small>${money(price(c))}</small></button>`;
+      }).join("")}</div>` : "";
+      const btn = cardOut
+        ? `<button class="btn btn-outline block" data-waitlist="${esc(card.title)}">Avísame cuando vuelva</button>`
+        : `<button class="btn ${card.featured ? "btn-gold" : "btn-dark"} block" data-add="${esc(code)}" ${n <= 0 ? "disabled" : ""}>${n <= 0 ? "Sin más unidades" : (isPreorder() ? "Reservar" : "Agregar a la bolsa")}</button>`;
+      const badge = cardOut ? `<span class="product-badge">Agotado</span>` : (card.badge ? `<span class="product-badge">${esc(card.badge)}</span>` : "");
+      return `<article class="product ${card.featured ? "featured" : ""} ${cardOut ? "is-out" : ""}" data-card="${card.key}">
+        ${badge}
+        <div class="media-ph" data-label="${esc(card.label)}"></div>
+        <div class="product-body">
+          <h3>${esc(card.title)}</h3>
+          <div class="price-row">${priceHtml}</div>
+          <p class="product-desc">${esc(card.desc)}</p>
+          <ul class="includes">${card.includes.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
+          ${options}
+          <p class="stock-note ${note.cls}">${esc(note.text)}</p>
+          ${btn}
+        </div>
+      </article>`;
+    }).join("");
+    $("#soldout-banner").hidden = !allSoldOut();
+  }
+
+  // ---------- Carrito ----------
+  function addToCart(code, qty) {
+    qty = qty || 1;
+    if (remaining(code) < qty) { toast("No quedan más unidades disponibles de esta pieza."); return false; }
+    state.cart[code] = (state.cart[code] || 0) + qty;
+    saveCart(); renderAll();
+    return true;
+  }
+  function setQty(code, qty) {
+    if (qty <= 0) delete state.cart[code];
+    else {
+      const max = (state.cart[code] || 0) + remaining(code);
+      state.cart[code] = Math.min(qty, max);
+      if (qty > max) toast("No quedan más unidades disponibles.");
+    }
+    saveCart(); renderAll();
+  }
+
+  // Sugerencia del set: siempre intentamos mover al cliente hacia el Set Recuerdo.
+  function bundleSuggestion() {
+    const SET = "Set Recuerdo";
+    if (!state.products[SET] || state.products[SET].active === false) return null;
+    const pulseras = ["Pulsera 3 dijes", "Pulsera 2 dijes", "Pulsera 1 dije"].filter(c => state.cart[c]);
+    const hasCollar = !!state.cart["Collar"];
+    let swap = null;
+    if (hasCollar && pulseras.length) swap = { remove: ["Collar", pulseras[0]] };
+    else if (hasCollar) swap = { remove: ["Collar"] };
+    else if (pulseras.length) swap = { remove: [pulseras[0]] };
+    if (!swap) return null;
+
+    const next = Object.assign({}, state.cart);
+    swap.remove.forEach(c => { next[c]--; if (next[c] <= 0) delete next[c]; });
+    next[SET] = (next[SET] || 0) + 1;
+    if (!cartFeasible(next)) return null;
+
+    const before = swap.remove.reduce((s, c) => s + price(c), 0);
+    const diff = price(SET) - before;
+    const extraDijes = DIJES[SET] - swap.remove.reduce((s, c) => s + DIJES[c], 0);
+    const separate = price("Collar") + price("Pulsera 3 dijes");
+    let msg;
+    if (swap.remove.length === 2 && diff <= 0) {
+      msg = `Tu collar y tu pulsera juntos como Set Recuerdo te cuestan ${money(-diff || 0)} menos` + (extraDijes > 0 ? ` y recibes ${extraDijes} ${extraDijes === 1 ? "dije adicional" : "dijes adicionales"}.` : ".");
+      if (diff === 0) msg = `Por el mismo precio, el Set Recuerdo te da ${extraDijes} ${extraDijes === 1 ? "dije más" : "dijes más"}.`;
+    } else if (swap.remove.length === 2) {
+      msg = `Por solo ${money(diff)} más, cámbialos por el Set Recuerdo y recibe ${extraDijes} ${extraDijes === 1 ? "dije adicional" : "dijes adicionales"}.`;
+    } else {
+      const which = swap.remove[0] === "Collar" ? "la pulsera de 3 dijes" : "el collar";
+      msg = `Agrega ${which} por solo ${money(diff)} más con el Set Recuerdo. Por separado costaría ${money(separate)}.`;
+    }
+    return { next, msg };
+  }
+
+  function renderCart() {
+    $("#cart-count").textContent = cartCount();
+    const body = $("#cart-body"), foot = $("#cart-foot");
+    const entries = Object.entries(state.cart);
+    if (!entries.length) {
+      body.innerHTML = `<p class="empty">Tu bolsa está vacía.</p>`;
+      foot.innerHTML = `<a href="#piezas" class="btn btn-dark block" data-close-cart>Ver las piezas</a>`;
+      return;
+    }
+    const lines = entries.map(([code, qty]) => `
+      <div class="line">
+        <div class="line-thumb"></div>
+        <div>
+          <h4>${esc(SHORT[code] || code)}</h4>
+          <p class="meta">${money(price(code))} c/u</p>
+          <div class="qty">
+            <button data-qty="${esc(code)}" data-d="-1" aria-label="Quitar uno">−</button>
+            <span>${qty}</span>
+            <button data-qty="${esc(code)}" data-d="1" aria-label="Agregar uno" ${remaining(code) <= 0 ? "disabled" : ""}>+</button>
+          </div>
+        </div>
+        <div>
+          <div class="line-price">${money(price(code) * qty)}</div>
+          <button class="remove" data-remove="${esc(code)}">Quitar</button>
+        </div>
+      </div>`).join("");
+    const sug = bundleSuggestion();
+    const upsell = sug ? `<div class="upsell">
+        <p class="eyebrow gold">Te recomendamos</p>
+        <p>${esc(sug.msg)}</p>
+        <button class="btn btn-gold" data-apply-bundle>Cambiar al Set Recuerdo</button>
+      </div>` : "";
+    body.innerHTML = lines + upsell;
+    body._suggestion = sug;
+    const sub = subtotal();
+    const ship = state.settings.shippingCost;
+    foot.innerHTML = `
+      <div class="totals">
+        <span>Subtotal</span><span>${money(sub)}</span>
+        <span>Envío</span><span>${ship > 0 ? money(ship) : "Por confirmar"}</span>
+        <span class="grand">Total</span><span class="grand">${money(sub + ship)}</span>
+        ${ship > 0 ? "" : `<span class="note">${esc(state.settings.shippingNote)}</span>`}
+        ${isPreorder() ? `<span class="note">Preventa: entregas a partir del ${esc(state.settings.deliveryDate)}.</span>` : ""}
+      </div>
+      <button class="btn btn-dark block" id="go-checkout">${isPreorder() ? "Continuar con la reserva" : "Continuar"}</button>`;
+  }
+
+  function openCart() {
+    $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden", "false");
+    $("#scrim").hidden = false; document.body.style.overflow = "hidden";
+  }
+  function closeCart() {
+    $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden", "true");
+    $("#scrim").hidden = true; document.body.style.overflow = "";
+  }
+
+  // ---------- Checkout ----------
+  function openModal(id) { $(id).hidden = false; document.body.style.overflow = "hidden"; }
+  function closeModal(el) { el.hidden = true; document.body.style.overflow = ""; }
+
+  function openCheckout() {
+    if (!cartCount()) return;
+    closeCart();
+    $("#checkout-form-view").hidden = false;
+    $("#checkout-done-view").hidden = true;
+    renderCheckoutSummary();
+    const totalDijes = Object.entries(state.cart).reduce((s, [c, q]) => s + (DIJES[c] || 1) * q, 0);
+    $("#photo-hint").textContent = `Tu pedido lleva ${totalDijes} ${totalDijes === 1 ? "dije" : "dijes"}. Puedes subir hasta ${MAX_PHOTOS} fotos.`;
+    $("#form-error").textContent = "";
+    openModal("#checkout");
+  }
+  function renderCheckoutSummary() {
+    const sub = subtotal(), ship = state.settings.shippingCost;
+    $("#checkout-summary").innerHTML = Object.entries(state.cart).map(([c, q]) =>
+      `<div><span>${q} × ${esc(SHORT[c] || c)}</span><span>${money(price(c) * q)}</span></div>`).join("") +
+      `<div><span>Envío</span><span>${ship > 0 ? money(ship) : "Por confirmar"}</span></div>` +
+      `<div class="sum-total"><span>Total</span><span>${money(sub + ship)}</span></div>`;
+  }
+
+  async function compressImage(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+      const max = 1600, scale = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL("image/jpeg", 0.86);
+      return { name: file.name.replace(/\.[^.]+$/, "") + ".jpg", mime: "image/jpeg", data: dataUrl.split(",")[1], preview: dataUrl };
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  async function onPhotos(e) {
+    const files = Array.from(e.target.files || []).slice(0, MAX_PHOTOS);
+    if ((e.target.files || []).length > MAX_PHOTOS) toast(`Puedes subir hasta ${MAX_PHOTOS} fotos.`);
+    state.photos = [];
+    $("#photo-previews").innerHTML = "";
+    for (const f of files) {
+      try {
+        const p = await compressImage(f);
+        state.photos.push(p);
+        $("#photo-previews").insertAdjacentHTML("beforeend", `<img src="${p.preview}" alt="">`);
+      } catch (err) { toast("No pudimos leer una de las fotos."); }
+    }
+  }
+
+  function formData(form) {
+    const f = new FormData(form), o = {};
+    for (const [k, v] of f.entries()) if (typeof v === "string") o[k] = v.trim();
+    return o;
+  }
+
+  async function submitOrder(e) {
+    e.preventDefault();
+    const form = e.target, err = $("#form-error");
+    err.textContent = "";
+    if (!form.checkValidity()) {
+      const bad = form.querySelector(":invalid");
+      err.textContent = bad && bad.name === "acepto" ? "Por favor confirma que entiendes las condiciones." : "Revisa los campos marcados: faltan datos.";
+      bad && bad.focus();
+      return;
+    }
+    if (!cartFeasible(state.cart)) { err.textContent = "Algunas piezas ya no están disponibles. Revisa tu bolsa."; return; }
+    const d = formData(form);
+    const order = {
+      type: "order",
+      items: Object.entries(state.cart).map(([code, qty]) => ({ code, qty })),
+      customer: { nombre: d.nombre, celular: d.celular, correo: d.correo, cedula: d.cedula, departamento: d.departamento, ciudad: d.ciudad, direccion: d.direccion },
+      mascota: d.mascota,
+      notas: d.notas,
+      photos: state.photos.map(p => ({ name: p.name, mime: p.mime, data: p.data })),
+      clientTotal: subtotal() + state.settings.shippingCost,
+      origen: location.href
+    };
+    const btn = $("#submit-btn");
+    btn.disabled = true; btn.textContent = "Registrando tu reserva…";
+    try {
+      let result;
+      if (CFG.appsScriptUrl) {
+        const res = await fetch(CFG.appsScriptUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(order) });
+        result = await res.json();
+        if (!result.ok) {
+          if (result.catalog) applyCatalog(result.catalog);
+          throw new Error(result.error || "No pudimos registrar tu pedido.");
+        }
+      } else {
+        result = { ok: true, orderId: "HX-" + Date.now().toString().slice(-6), total: order.clientTotal, offline: true };
+      }
+      showDone(result, order);
+      state.cart = {}; saveCart(); state.photos = [];
+      form.reset(); $("#photo-previews").innerHTML = "";
+      renderAll();
+      if (CFG.appsScriptUrl) loadCatalog();
+    } catch (ex) {
+      err.textContent = ex.message + " Si el problema sigue, escríbenos por WhatsApp.";
+    } finally {
+      btn.disabled = false; btn.textContent = "Confirmar reserva";
+    }
+  }
+
+  function waLink(text) {
+    const n = state.settings.whatsapp;
+    return n ? `https://wa.me/${n}?text=${encodeURIComponent(text)}` : "";
+  }
+
+  function showDone(result, order) {
+    const total = result.total != null ? result.total : order.clientTotal;
+    const pay = result.paymentUrl || state.settings.paymentUrl;
+    const lines = order.items.map(i => `${i.qty} × ${SHORT[i.code] || i.code}`).join("\n");
+    const msg = `Hola HORYX, acabo de hacer mi reserva.\nPedido: ${result.orderId}\n${lines}\nTotal: ${money(total)}\nMascota: ${order.mascota}\nNombre: ${order.customer.nombre}\n` +
+      (result.offline ? `Ciudad: ${order.customer.ciudad}, ${order.customer.departamento}\nDirección: ${order.customer.direccion}\nCorreo: ${order.customer.correo}\nNotas: ${order.notas || "-"}\nTe envío las fotos de mi mascota y el comprobante de pago.` : "Te envío el comprobante de pago.");
+    const wa = waLink(msg);
+    $("#checkout-form-view").hidden = true;
+    const v = $("#checkout-done-view");
+    v.hidden = false;
+    v.innerHTML = `<div class="done">
+      <p class="eyebrow gold">Reserva registrada</p>
+      <h2>Gracias, ${esc(order.customer.nombre.split(" ")[0])}</h2>
+      <p class="muted">Tu número de pedido es</p>
+      <p class="order-id">${esc(result.orderId)}</p>
+      <ol class="steps-list">
+        <li>Paga <strong>${money(total)}</strong> con el enlace de Nequi Negocios. ${pay ? "" : "(Te lo enviamos por WhatsApp.)"}</li>
+        <li>Escribe tu número de pedido <strong>${esc(result.orderId)}</strong> en la descripción del pago.</li>
+        <li>Envíanos el comprobante por WhatsApp${result.offline ? " junto con las fotos de tu mascota" : ""}.</li>
+        <li>${isPreorder() ? `Tu reserva queda confirmada con el pago. Entregas a partir del ${esc(state.settings.deliveryDate)}.` : `Tu pieza estará lista en ${esc(state.settings.turnaround)}.`}</li>
+      </ol>
+      <div class="actions">
+        ${pay ? `<a class="btn btn-gold block" href="${esc(pay)}" target="_blank" rel="noopener">Pagar con Nequi</a>` : ""}
+        ${wa ? `<a class="btn btn-outline block" href="${esc(wa)}" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>` : ""}
+      </div>
+    </div>`;
+  }
+
+  // ---------- Lista de espera ----------
+  function openWaitlist(product) {
+    const f = $("#waitlist-form");
+    f.reset(); f.producto.value = product || "";
+    $("#waitlist-view").querySelector("h2").textContent = "Te avisamos primero";
+    openModal("#waitlist");
+  }
+  async function submitWaitlist(e) {
+    e.preventDefault();
+    const d = formData(e.target);
+    const payload = { type: "waitlist", nombre: d.nombre, celular: d.celular, producto: d.producto, origen: location.href };
+    try {
+      if (CFG.appsScriptUrl) {
+        await fetch(CFG.appsScriptUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+      } else {
+        const wa = waLink(`Hola HORYX, quiero que me avisen cuando haya nuevas unidades (${d.producto}). Soy ${d.nombre}.`);
+        if (wa) window.open(wa, "_blank");
+      }
+      closeModal($("#waitlist"));
+      toast("Listo. Te escribiremos cuando haya nuevas unidades.");
+    } catch (ex) { toast("No pudimos guardar tus datos. Intenta de nuevo."); }
+  }
+
+  // ---------- Render general ----------
+  function renderFooter() {
+    const links = [];
+    if (state.settings.whatsapp) links.push(`<a href="https://wa.me/${esc(state.settings.whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>`);
+    if (CFG.instagram) links.push(`<a href="https://instagram.com/${esc(CFG.instagram.replace("@", ""))}" target="_blank" rel="noopener">Instagram</a>`);
+    if (CFG.email) links.push(`<a href="mailto:${esc(CFG.email)}">Correo</a>`);
+    $("#footer-links").innerHTML = links.join("");
+  }
+  function renderAll() {
+    applyModeTexts();
+    renderProducts();
+    renderCart();
+    renderFooter();
+  }
+
+  // ---------- Eventos ----------
+  function bind() {
+    $("#departamento").innerHTML = `<option value="">Selecciona</option>` + DEPARTAMENTOS.map(d => `<option>${d}</option>`).join("");
+
+    document.addEventListener("click", e => {
+      const t = e.target.closest("button, a");
+      if (!t) return;
+      if (t.dataset.add) {
+        if (addToCart(t.dataset.add)) { openCart(); }
+      } else if (t.dataset.choose) {
+        state.braceletChoice = t.dataset.choose; renderProducts();
+      } else if (t.dataset.qty) {
+        setQty(t.dataset.qty, (state.cart[t.dataset.qty] || 0) + Number(t.dataset.d));
+      } else if (t.dataset.remove) {
+        setQty(t.dataset.remove, 0);
+      } else if (t.hasAttribute("data-apply-bundle")) {
+        const sug = $("#cart-body")._suggestion;
+        if (sug) { state.cart = sug.next; saveCart(); renderAll(); toast("Cambiamos tus piezas por el Set Recuerdo."); }
+      } else if (t.dataset.waitlist) {
+        openWaitlist(t.dataset.waitlist);
+      } else if (t.id === "go-checkout") {
+        openCheckout();
+      } else if (t.hasAttribute("data-close-cart")) {
+        closeCart();
+      } else if (t.hasAttribute("data-close")) {
+        closeModal(t.closest(".modal"));
+      }
+    });
+    $("#cart-open").addEventListener("click", openCart);
+    $("#cart-close").addEventListener("click", closeCart);
+    $("#scrim").addEventListener("click", closeCart);
+    $$(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) closeModal(m); }));
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      closeCart(); $$(".modal").forEach(m => { if (!m.hidden) closeModal(m); });
+    });
+    $("#photos").addEventListener("change", onPhotos);
+    $("#checkout-form").addEventListener("submit", submitOrder);
+    $("#waitlist-form").addEventListener("submit", submitWaitlist);
+  }
+
+  bind();
+  renderHero();
+  clampCart();
+  renderAll();
+  loadCatalog();
+})();
