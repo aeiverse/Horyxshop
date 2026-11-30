@@ -52,7 +52,8 @@ function catalog_() {
       price: num_(r["Precio (COP)"]),
       available: Math.max(0, Math.floor(num_(r["Disponibles"]))),
       active: r["Activo en web"] === true || String(r["Activo en web"]).toUpperCase() === "TRUE",
-      status: String(r["Estado web"] || "")
+      status: String(r["Estado web"] || ""),
+      payUrl: String(r["Enlace de pago"] || "").trim()
     };
   });
 
@@ -161,7 +162,8 @@ function saveOrder_(body) {
       shipping: shipping,
       shippingType: shippingType,
       total: total,
-      paymentUrl: settings.enlace_pago || ""
+      paymentUrl: settings.enlace_pago || "",
+      paymentLinks: Object.keys(qty).map(function (k) { return { code: k, qty: qty[k], url: cat.products[k].payUrl || "" }; })
     };
   } finally {
     lock.releaseLock();

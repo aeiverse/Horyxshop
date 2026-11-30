@@ -12,8 +12,18 @@ window.HORYX_CONFIG = {
   // los pedidos se envían por WhatsApp.
   appsScriptUrl: "https://script.google.com/macros/s/AKfycbytcPWg47fZYdDT87tAi9Qf3Kg3jrmi1y5b6TLsFQoC54tVCKE6n8bhQN3LSjUyxn0vcw/exec",
 
-  // Enlace de pago de Nequi Negocios.
+  // Enlace de pago general (opcional, se usa si un producto no tiene el suyo).
   paymentUrl: "",
+
+  // Enlace de pago Nequi (Wompi) de cada producto. Con la hoja conectada,
+  // la columna "Enlace de pago" de la pestaña Productos tiene prioridad.
+  payLinks: {
+    "Collar":          "https://checkout.nequi.wompi.co/l/6TSuqW",
+    "Pulsera 1 dije":  "https://checkout.nequi.wompi.co/l/H4P1S8",
+    "Pulsera 2 dijes": "https://checkout.nequi.wompi.co/l/z3KLMW",
+    "Pulsera 3 dijes": "https://checkout.nequi.wompi.co/l/U5FvAH",
+    "Set Recuerdo":    "https://checkout.nequi.wompi.co/l/ANLfDT"
+  },
 
   // WhatsApp del negocio, con indicativo y sin "+".
   whatsapp: "573145123190",

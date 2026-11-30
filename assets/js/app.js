@@ -413,10 +413,10 @@
     $("#checkout-summary").innerHTML = Object.entries(state.cart).map(([c, q]) =>
       `<div><span>${q} × ${esc(SHORT[c] || c)}</span><span>${money(price(c) * q)}</span></div>`).join("") +
       `<div><span>Envío</span><span>${ship ? esc(ship.label) : "Según tu ciudad"}</span></div>` +
-      `<div class="sum-total"><span>Total a pagar ahora</span><span>${money(sub + (ship ? ship.cost : 0))}</span></div>`;
+      `<div class="sum-total"><span>Total</span><span>${money(sub + (ship ? ship.cost : 0))}</span></div>`;
     $("#ship-note").textContent = !ship ? `Envío en ${state.settings.localCity}: ${money(state.settings.localCost)}. Resto del país: contraentrega.`
       : ship.cod ? "Envío contraentrega: pagas el envío a la transportadora al recibir, según la tarifa de tu ciudad."
-      : `Envío en ${state.settings.localCity}: ${money(ship.cost)}, incluido en el total.`;
+      : `Envío en ${state.settings.localCity}: ${money(ship.cost)}. Lo coordinamos contigo por WhatsApp.`;
   }
 
   async function compressImage(file) {
@@ -501,6 +501,12 @@
     }
   }
 
+  // Enlace de pago Nequi/Wompi de cada producto: hoja (columna "Enlace de pago") > config.js > enlace general.
+  function payLink(code) {
+    const p = state.products[code] || {};
+    return p.payUrl || (CFG.payLinks && CFG.payLinks[code]) || state.settings.paymentUrl || "";
+  }
+
   function waLink(text) {
     const n = state.settings.whatsapp;
     return n ? `https://wa.me/${n}?text=${encodeURIComponent(text)}` : "";
@@ -508,13 +514,19 @@
 
   function showDone(result, order) {
     const total = result.total != null ? result.total : order.clientTotal;
-    const pay = result.paymentUrl || state.settings.paymentUrl;
     const ship = shippingFor(order.customer.ciudad) || { cod: true };
     const cod = result.shippingType ? result.shippingType === "Contraentrega" : ship.cod;
     const lines = order.items.map(i => `${i.qty} × ${SHORT[i.code] || i.code}`).join("\n");
     const msg = `Hola HORYX, acabo de hacer mi reserva.\nPedido: ${result.orderId}\n${lines}\nTotal: ${money(total)}\nMascota: ${order.mascota}\n${order.hilo ? "Hilo: " + order.hilo + "\n" : ""}Nombre: ${order.customer.nombre}\n` +
       (result.offline ? `Ciudad: ${order.customer.ciudad}, ${order.customer.departamento}\nDirección: ${order.customer.direccion}\nCorreo: ${order.customer.correo}\nNotas: ${order.notas || "-"}\nTe envío las fotos de mi mascota y el comprobante de pago.` : "Te envío el comprobante de pago.");
     const wa = waLink(msg);
+    let missing = false;
+    const payButtons = order.items.map(i => {
+      const url = payLink(i.code);
+      if (!url) { missing = true; return ""; }
+      const times = i.qty > 1 ? ` · ${i.qty} veces` : "";
+      return `<a class="btn btn-gold block" href="${esc(url)}" target="_blank" rel="noopener">Pagar ${esc(SHORT[i.code] || i.code)} · ${money(price(i.code))}${times}</a>`;
+    }).join("");
     $("#checkout-form-view").hidden = true;
     const v = $("#checkout-done-view");
     v.hidden = false;
@@ -524,14 +536,13 @@
       <p class="muted">Tu número de pedido es</p>
       <p class="order-id">${esc(result.orderId)}</p>
       <ol class="steps-list">
-        <li>Paga <strong>${money(total)}</strong> con el enlace de Nequi Negocios. ${pay ? "" : "(Te lo enviamos por WhatsApp.)"}</li>
-        <li>Escribe tu número de pedido <strong>${esc(result.orderId)}</strong> en la descripción del pago.</li>
-        <li>Envíanos el comprobante por WhatsApp${result.offline ? " junto con las fotos de tu mascota" : ""}.</li>
-        <li>${cod ? "El envío es contraentrega: lo pagas a la transportadora cuando recibes tu pedido." : `El envío en ${esc(state.settings.localCity)} ya está incluido en el total.`}</li>
+        <li>Paga cada pieza con su botón de Nequi. ${missing ? "Te enviamos por WhatsApp el enlace de las piezas que no tienen botón." : ""}</li>
+        <li>Envíanos los comprobantes por WhatsApp con tu número de pedido <strong>${esc(result.orderId)}</strong>${result.offline ? " y las fotos de tu mascota" : ""}.</li>
+        <li>${cod ? "El envío es contraentrega: lo pagas a la transportadora cuando recibes tu pedido." : `El envío en ${esc(state.settings.localCity)} (${money(state.settings.localCost)}) lo coordinamos contigo por WhatsApp.`}</li>
         <li>${isPreorder() ? `Tu reserva queda confirmada con el pago. Entregas a partir del ${esc(state.settings.deliveryDate)}.` : `Tu pieza estará lista en ${esc(state.settings.turnaround)}.`}</li>
       </ol>
       <div class="actions">
-        ${pay ? `<a class="btn btn-gold block" href="${esc(pay)}" target="_blank" rel="noopener">Pagar con Nequi</a>` : ""}
+        ${payButtons}
         ${wa ? `<a class="btn btn-outline block" href="${esc(wa)}" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>` : ""}
       </div>
     </div>`;
