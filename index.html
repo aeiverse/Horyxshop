@@ -9,7 +9,8 @@
   <meta property="og:description" content="Collares y pulseras con la foto de tu mascota. Preventa, unidades limitadas.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#F6F3EE">
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
@@ -24,8 +25,7 @@
   <header class="site-header" id="top">
     <div class="wrap header-inner">
       <a href="#top" class="logo" aria-label="HORYX inicio">
-        <!-- Reemplaza por el logo: <img src="assets/img/logo.svg" alt="HORYX"> -->
-        <span class="logo-word">HORYX</span>
+        <img src="assets/img/logo-horyx-negro.png" alt="HORYX" width="900" height="109">
       </a>
       <nav class="nav" aria-label="Principal">
         <a href="#historia">Historia</a>
@@ -46,6 +46,7 @@
       <div class="hero-media" id="hero-media" aria-label="Galería del proceso"></div>
       <div class="hero-overlay"></div>
       <div class="hero-content wrap">
+        <img class="hero-mark" src="assets/img/monograma-hx-blanco.png" alt="" width="600" height="386">
         <p class="eyebrow">En memoria de quienes nos enseñaron a amar</p>
         <h1>Para que su recuerdo<br><em>te acompañe siempre.</em></h1>
         <p class="hero-sub">Collares y pulseras con la foto de tu mascota, hechos a mano, uno por uno.</p>
@@ -152,11 +153,15 @@
         </details>
         <details>
           <summary>¿Hacen envíos a toda Colombia?</summary>
-          <p>Sí. El valor del envío depende de tu ciudad y te lo confirmamos por WhatsApp antes de despachar.</p>
+          <p>Sí. En Manizales el envío cuesta $5.000. Para el resto del país enviamos con pago contraentrega: pagas el envío a la transportadora cuando recibes tu pedido, según la tarifa de tu ciudad.</p>
         </details>
         <details>
           <summary>¿De qué material son las piezas?</summary>
-          <p>[Material de la cadena, la pulsera y los dijes. Recomendaciones de cuidado.]</p>
+          <p>El collar lleva una cadena con un dije de 12 mm. La pulsera es tejida a mano en hilo negro, rojo o rosado, con dijes de 12 mm. La foto de tu mascota va protegida bajo un cabujón de cristal sellado con resina. Para cuidarla, evita el agua, los perfumes y los golpes, y guárdala en su caja.</p>
+        </details>
+        <details>
+          <summary>¿Puedo elegir el color del hilo de la pulsera?</summary>
+          <p>Sí. Al hacer tu reserva eliges entre negro, rojo o rosado.</p>
         </details>
       </div>
     </section>
@@ -164,8 +169,9 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span class="logo-word small">HORYX</span>
-      <p>Hecho a mano en Colombia, en memoria de [Nombre] y [Nombre].</p>
+      <img class="footer-mark" src="assets/img/monograma-hx-blanco.png" alt="" width="600" height="386">
+      <img class="footer-logo" src="assets/img/logo-horyx-blanco.png" alt="HORYX" width="900" height="109">
+      <p>Hecho a mano en Manizales, Colombia, en memoria de [Nombre] y [Nombre].</p>
       <div class="footer-links" id="footer-links"></div>
     </div>
   </footer>
@@ -199,6 +205,13 @@
               <input type="file" name="fotos" id="photos" accept="image/*" multiple>
             </label>
             <div class="photo-previews" id="photo-previews"></div>
+            <label id="hilo-field" hidden>Color del hilo de la pulsera
+              <select name="hilo" id="hilo">
+                <option value="Negro">Negro</option>
+                <option value="Rojo">Rojo</option>
+                <option value="Rosado">Rosado</option>
+              </select>
+            </label>
             <label>Notas <span class="hint">Qué foto va en cada dije, detalles que quieras contarnos</span>
               <textarea name="notas" rows="2"></textarea>
             </label>
@@ -216,9 +229,10 @@
             <legend>Envío</legend>
             <div class="row2">
               <label>Departamento<select name="departamento" id="departamento" required></select></label>
-              <label>Ciudad / Municipio<input name="ciudad" required autocomplete="address-level2"></label>
+              <label>Ciudad / Municipio<input name="ciudad" id="ciudad" required autocomplete="address-level2"></label>
             </div>
             <label>Dirección<input name="direccion" required autocomplete="street-address" placeholder="Calle, número, apto, barrio"></label>
+            <p class="ship-note" id="ship-note"></p>
           </fieldset>
           <label class="check">
             <input type="checkbox" name="acepto" required>

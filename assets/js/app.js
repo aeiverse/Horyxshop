@@ -17,7 +17,8 @@
       turnaround: CFG.turnaround || "5 a 7 días hábiles",
       paymentUrl: CFG.paymentUrl || "",
       whatsapp: CFG.whatsapp || "",
-      shippingCost: (CFG.shipping && CFG.shipping.cost) || 0,
+      localCity: (CFG.shipping && CFG.shipping.localCity) || "Manizales",
+      localCost: (CFG.shipping && CFG.shipping.localCost) || 0,
       shippingNote: (CFG.shipping && CFG.shipping.note) || "",
       lowStock: CFG.lowStockThreshold || 5
     },
@@ -87,6 +88,16 @@
   }
   function cartCount() { return Object.values(state.cart).reduce((a, b) => a + b, 0); }
   function subtotal(cart) { return Object.entries(cart || state.cart).reduce((s, [c, q]) => s + price(c) * q, 0); }
+  function norm(t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
+  // Envío: valor fijo en la ciudad local; en el resto del país es contraentrega (lo paga el cliente a la transportadora).
+  function shippingFor(city) {
+    const local = norm(state.settings.localCity);
+    if (city && local && norm(city).includes(local)) return { cost: state.settings.localCost, label: money(state.settings.localCost), cod: false };
+    if (!city) return null;
+    return { cost: 0, label: "Contraentrega", cod: true };
+  }
+  function shippingSummary() { return `${state.settings.localCity} ${money(state.settings.localCost)} · Resto del país: contraentrega`; }
+  function hasBracelet(cart) { return Object.keys(cart || state.cart).some(c => c !== "Collar"); }
   function isPreorder() { return state.settings.mode !== "tienda"; }
 
   // ---------- Disponibilidad ----------
@@ -153,7 +164,8 @@
     if (s.tiempo_produccion) state.settings.turnaround = s.tiempo_produccion;
     if (s.enlace_pago) state.settings.paymentUrl = s.enlace_pago;
     if (s.whatsapp) state.settings.whatsapp = String(s.whatsapp).replace(/\D/g, "");
-    if (s.envio_costo !== undefined && s.envio_costo !== "") state.settings.shippingCost = Number(s.envio_costo) || 0;
+    if (s.envio_ciudad_local) state.settings.localCity = String(s.envio_ciudad_local);
+    if (s.envio_costo_local !== undefined && s.envio_costo_local !== "") state.settings.localCost = Number(s.envio_costo_local) || 0;
     if (s.envio_nota) state.settings.shippingNote = s.envio_nota;
     if (s.mostrar_quedan_desde) state.settings.lowStock = Number(s.mostrar_quedan_desde) || state.settings.lowStock;
     clampCart();
@@ -362,13 +374,10 @@
     body.innerHTML = lines + upsell;
     body._suggestion = sug;
     const sub = subtotal();
-    const ship = state.settings.shippingCost;
     foot.innerHTML = `
       <div class="totals">
-        <span>Subtotal</span><span>${money(sub)}</span>
-        <span>Envío</span><span>${ship > 0 ? money(ship) : "Por confirmar"}</span>
-        <span class="grand">Total</span><span class="grand">${money(sub + ship)}</span>
-        ${ship > 0 ? "" : `<span class="note">${esc(state.settings.shippingNote)}</span>`}
+        <span class="grand">Subtotal</span><span class="grand">${money(sub)}</span>
+        <span class="note">Envío: ${esc(shippingSummary())}. ${esc(state.settings.shippingNote)}</span>
         ${isPreorder() ? `<span class="note">Preventa: entregas a partir del ${esc(state.settings.deliveryDate)}.</span>` : ""}
       </div>
       <button class="btn btn-dark block" id="go-checkout">${isPreorder() ? "Continuar con la reserva" : "Continuar"}</button>`;
@@ -396,14 +405,18 @@
     const totalDijes = Object.entries(state.cart).reduce((s, [c, q]) => s + (DIJES[c] || 1) * q, 0);
     $("#photo-hint").textContent = `Tu pedido lleva ${totalDijes} ${totalDijes === 1 ? "dije" : "dijes"}. Puedes subir hasta ${MAX_PHOTOS} fotos.`;
     $("#form-error").textContent = "";
+    $("#hilo-field").hidden = !hasBracelet();
     openModal("#checkout");
   }
   function renderCheckoutSummary() {
-    const sub = subtotal(), ship = state.settings.shippingCost;
+    const sub = subtotal(), ship = shippingFor($("#ciudad") && $("#ciudad").value);
     $("#checkout-summary").innerHTML = Object.entries(state.cart).map(([c, q]) =>
       `<div><span>${q} × ${esc(SHORT[c] || c)}</span><span>${money(price(c) * q)}</span></div>`).join("") +
-      `<div><span>Envío</span><span>${ship > 0 ? money(ship) : "Por confirmar"}</span></div>` +
-      `<div class="sum-total"><span>Total</span><span>${money(sub + ship)}</span></div>`;
+      `<div><span>Envío</span><span>${ship ? esc(ship.label) : "Según tu ciudad"}</span></div>` +
+      `<div class="sum-total"><span>Total a pagar ahora</span><span>${money(sub + (ship ? ship.cost : 0))}</span></div>`;
+    $("#ship-note").textContent = !ship ? `Envío en ${state.settings.localCity}: ${money(state.settings.localCost)}. Resto del país: contraentrega.`
+      : ship.cod ? "Envío contraentrega: pagas el envío a la transportadora al recibir, según la tarifa de tu ciudad."
+      : `Envío en ${state.settings.localCity}: ${money(ship.cost)}, incluido en el total.`;
   }
 
   async function compressImage(file) {
@@ -456,9 +469,10 @@
       items: Object.entries(state.cart).map(([code, qty]) => ({ code, qty })),
       customer: { nombre: d.nombre, celular: d.celular, correo: d.correo, cedula: d.cedula, departamento: d.departamento, ciudad: d.ciudad, direccion: d.direccion },
       mascota: d.mascota,
+      hilo: hasBracelet() ? d.hilo : "",
       notas: d.notas,
       photos: state.photos.map(p => ({ name: p.name, mime: p.mime, data: p.data })),
-      clientTotal: subtotal() + state.settings.shippingCost,
+      clientTotal: subtotal() + (shippingFor(d.ciudad) || { cost: 0 }).cost,
       origen: location.href
     };
     const btn = $("#submit-btn");
@@ -495,8 +509,10 @@
   function showDone(result, order) {
     const total = result.total != null ? result.total : order.clientTotal;
     const pay = result.paymentUrl || state.settings.paymentUrl;
+    const ship = shippingFor(order.customer.ciudad) || { cod: true };
+    const cod = result.shippingType ? result.shippingType === "Contraentrega" : ship.cod;
     const lines = order.items.map(i => `${i.qty} × ${SHORT[i.code] || i.code}`).join("\n");
-    const msg = `Hola HORYX, acabo de hacer mi reserva.\nPedido: ${result.orderId}\n${lines}\nTotal: ${money(total)}\nMascota: ${order.mascota}\nNombre: ${order.customer.nombre}\n` +
+    const msg = `Hola HORYX, acabo de hacer mi reserva.\nPedido: ${result.orderId}\n${lines}\nTotal: ${money(total)}\nMascota: ${order.mascota}\n${order.hilo ? "Hilo: " + order.hilo + "\n" : ""}Nombre: ${order.customer.nombre}\n` +
       (result.offline ? `Ciudad: ${order.customer.ciudad}, ${order.customer.departamento}\nDirección: ${order.customer.direccion}\nCorreo: ${order.customer.correo}\nNotas: ${order.notas || "-"}\nTe envío las fotos de mi mascota y el comprobante de pago.` : "Te envío el comprobante de pago.");
     const wa = waLink(msg);
     $("#checkout-form-view").hidden = true;
@@ -511,6 +527,7 @@
         <li>Paga <strong>${money(total)}</strong> con el enlace de Nequi Negocios. ${pay ? "" : "(Te lo enviamos por WhatsApp.)"}</li>
         <li>Escribe tu número de pedido <strong>${esc(result.orderId)}</strong> en la descripción del pago.</li>
         <li>Envíanos el comprobante por WhatsApp${result.offline ? " junto con las fotos de tu mascota" : ""}.</li>
+        <li>${cod ? "El envío es contraentrega: lo pagas a la transportadora cuando recibes tu pedido." : `El envío en ${esc(state.settings.localCity)} ya está incluido en el total.`}</li>
         <li>${isPreorder() ? `Tu reserva queda confirmada con el pago. Entregas a partir del ${esc(state.settings.deliveryDate)}.` : `Tu pieza estará lista en ${esc(state.settings.turnaround)}.`}</li>
       </ol>
       <div class="actions">
@@ -595,6 +612,7 @@
       closeCart(); $$(".modal").forEach(m => { if (!m.hidden) closeModal(m); });
     });
     $("#photos").addEventListener("change", onPhotos);
+    $("#ciudad").addEventListener("input", renderCheckoutSummary);
     $("#checkout-form").addEventListener("submit", submitOrder);
     $("#waitlist-form").addEventListener("submit", submitWaitlist);
   }

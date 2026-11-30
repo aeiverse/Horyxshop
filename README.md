@@ -29,7 +29,7 @@ apps-script/Code.gs     Google Apps Script backend (paste into the spreadsheet)
    - Quién tiene acceso: *Cualquier persona*
 4. Authorize, then copy the URL that ends in `/exec`.
 5. Paste it into `appsScriptUrl` in `assets/js/config.js`.
-6. In the sheet, fill **Configuración**: `enlace_pago` (Nequi Negocios link), `whatsapp`, `correo_notificaciones`.
+6. In the sheet, fill **Configuración**: `enlace_pago` (Nequi Negocios link) and `correo_notificaciones`. WhatsApp and shipping are already set: Manizales is $5.000 (`envio_ciudad_local`, `envio_costo_local`), and every other city is contraentrega.
 7. Optional: in the sheet's **HORYX** menu, choose *Activar revisión automática* to release expired reservations every hour.
 
 If you change `Code.gs` later, deploy it again (Implementar → Gestionar implementaciones → editar → Nueva versión) so the URL stays the same.
@@ -46,7 +46,7 @@ Placeholders are marked in `index.html` (`.media-ph`) and in `hero` in `config.j
 
 - Hero: `{ type: "video", src: "assets/media/proceso.mp4", poster: "assets/media/proceso.jpg" }` or `{ type: "image", src: "..." }`
 - Anywhere else: put an `<img>` or `<video>` inside the `.media-ph` div.
-- Logo: replace the `<span class="logo-word">` in the header with `<img src="assets/img/logo.svg" alt="HORYX">`.
+- Logos live in `assets/img/` (wordmark and HX monogram, black and white, transparent PNG).
 
 ## Local preview
 

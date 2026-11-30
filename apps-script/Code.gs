@@ -71,7 +71,7 @@ function catalog_() {
   });
 
   var publicSettings = {};
-  ["modo", "fecha_entrega", "tiempo_produccion", "enlace_pago", "whatsapp", "envio_costo", "envio_nota", "mostrar_quedan_desde"]
+  ["modo", "fecha_entrega", "tiempo_produccion", "enlace_pago", "whatsapp", "envio_ciudad_local", "envio_costo_local", "envio_nota", "mostrar_quedan_desde"]
     .forEach(function (k) { if (settings[k] !== undefined) publicSettings[k] = settings[k]; });
 
   return { ok: true, products: products, materials: materials, recipes: recipes, settings: publicSettings };
@@ -111,7 +111,11 @@ function saveOrder_(body) {
     var subtotal = 0;
     for (var k in qty) subtotal += cat.products[k].price * qty[k];
     var settings = settings_();
-    var shipping = num_(settings.envio_costo);
+    // Envío: valor fijo en la ciudad local, contraentrega en el resto del país.
+    var local = norm_(settings.envio_ciudad_local);
+    var isLocal = local && norm_(c.ciudad).indexOf(local) !== -1;
+    var shipping = isLocal ? num_(settings.envio_costo_local) : 0;
+    var shippingType = isLocal ? "Local" : "Contraentrega";
     var total = subtotal + shipping;
 
     var sheet = SpreadsheetApp.getActive().getSheetByName(TAB.pedidos);
@@ -133,6 +137,8 @@ function saveOrder_(body) {
       "Ciudad": clean_(c.ciudad),
       "Dirección": clean_(c.direccion),
       "Mascota": clean_(body.mascota),
+      "Color de hilo": clean_(body.hilo),
+      "Tipo de envío": shippingType,
       "Fotos": photosUrl,
       "Subtotal": subtotal,
       "Envío": shipping,
@@ -153,6 +159,7 @@ function saveOrder_(body) {
       orderId: orderId,
       subtotal: subtotal,
       shipping: shipping,
+      shippingType: shippingType,
       total: total,
       paymentUrl: settings.enlace_pago || ""
     };
@@ -210,7 +217,8 @@ function notify_(settings, orderId, record, qty, total) {
   var items = Object.keys(qty).map(function (k) { return qty[k] + " × " + k; }).join("\n");
   var body = "Nuevo pedido " + orderId + "\n\n" + items + "\nTotal: $" + total.toLocaleString("es-CO") +
     "\n\nCliente: " + record["Nombre"] + "\nCelular: " + String(record["Celular"]).replace("'", "") +
-    "\nCiudad: " + record["Ciudad"] + ", " + record["Departamento"] + "\nMascota: " + record["Mascota"] +
+    "\nCiudad: " + record["Ciudad"] + ", " + record["Departamento"] + " (envío " + record["Tipo de envío"] + ")" +
+    "\nMascota: " + record["Mascota"] + (record["Color de hilo"] ? "\nHilo: " + record["Color de hilo"] : "") +
     "\nFotos: " + (record["Fotos"] || "sin fotos") + "\nNotas: " + (record["Notas del cliente"] || "-") +
     "\n\nHoja: " + SpreadsheetApp.getActive().getUrl();
   try { MailApp.sendEmail(to, "HORYX · Nuevo pedido " + orderId, body); } catch (e) { console.warn(e); }
@@ -314,6 +322,10 @@ function clean_(v) {
 function phone_(v) {
   // Guarda números como texto (sin perder ceros ni el +57).
   return "'" + String(v == null ? "" : v).replace(/[^\d+ ]/g, "").trim().slice(0, 20);
+}
+
+function norm_(v) {
+  return String(v == null ? "" : v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
 
 function num_(v) {

@@ -3,7 +3,7 @@
  * ---------------------------------------------------------------
  * Todo lo que normalmente vas a cambiar está aquí.
  * Cuando la hoja de Google (Apps Script) está conectada, los precios,
- * el stock y el estado de cada producto se leen desde la hoja y
+ * el stock, el envío y el enlace de pago se leen desde la hoja y
  * reemplazan los valores de respaldo de este archivo.
  */
 window.HORYX_CONFIG = {
@@ -15,10 +15,10 @@ window.HORYX_CONFIG = {
   // Enlace de pago de Nequi Negocios.
   paymentUrl: "",
 
-  // WhatsApp del negocio, con indicativo y sin "+" (ej. 573001234567).
-  whatsapp: "",
+  // WhatsApp del negocio, con indicativo y sin "+".
+  whatsapp: "573145123190",
 
-  instagram: "",
+  instagram: "horyxshop",
   email: "",
 
   // "preventa" o "tienda"
@@ -29,16 +29,17 @@ window.HORYX_CONFIG = {
   // Se muestra "Quedan X" cuando el disponible es igual o menor a esto.
   lowStockThreshold: 5,
 
+  // Envío: valor fijo en la ciudad local; resto del país contraentrega.
   shipping: {
-    cost: 0,
-    label: "Envío",
-    note: "Te confirmamos el valor del envío por WhatsApp según tu ciudad."
+    localCity: "Manizales",
+    localCost: 5000,
+    note: "Fuera de Manizales el envío es contraentrega: lo pagas a la transportadora al recibir."
   },
 
   // Fotos / videos del hero. type: "image" | "video" | "placeholder"
   hero: [
     { type: "placeholder", caption: "Tu foto se convierte en recuerdo" },
-    { type: "placeholder", caption: "Cada dije se graba a mano" },
+    { type: "placeholder", caption: "Cada dije se hace a mano" },
     { type: "placeholder", caption: "Empacado para guardarse para siempre" }
   ],
 
@@ -46,26 +47,25 @@ window.HORYX_CONFIG = {
   // con la columna "Código" de la pestaña Productos de la hoja.
   products: {
     "Collar":          { price: 49900, available: 15, active: true },
-    "Pulsera 1 dije":  { price: 49900, available: 15, active: true },
-    "Pulsera 2 dijes": { price: 59800, available: 15, active: true },
-    "Pulsera 3 dijes": { price: 69700, available: 15, active: true },
-    "Set Recuerdo":    { price: 99900, available: 15, active: true }
+    "Pulsera 1 dije":  { price: 49900, available: 35, active: true },
+    "Pulsera 2 dijes": { price: 59800, available: 17, active: true },
+    "Pulsera 3 dijes": { price: 69700, available: 11, active: true },
+    "Set Recuerdo":    { price: 99900, available: 11, active: true }
   },
 
-  // Materiales disponibles y cuánto usa cada producto (respaldo).
-  // Sirve para que el carrito no deje pedir más de lo que se puede hacer
-  // (por ejemplo, collares y sets comparten las mismas cadenas).
+  // Materiales que limitan la producción y cuánto usa cada producto
+  // (respaldo; con la hoja conectada se usan todos los materiales de la hoja).
   materials: {
     "Cadena collar": 15,
-    "Pulsera base": 15,
-    "Dije": 60,
-    "Caja": 35
+    "Dije manilla 12mm": 35,
+    "Caja empaque": 35,
+    "Sticker logo": 33
   },
   recipes: {
-    "Collar":          { "Cadena collar": 1, "Dije": 1, "Caja": 1 },
-    "Pulsera 1 dije":  { "Pulsera base": 1, "Dije": 1, "Caja": 1 },
-    "Pulsera 2 dijes": { "Pulsera base": 1, "Dije": 2, "Caja": 1 },
-    "Pulsera 3 dijes": { "Pulsera base": 1, "Dije": 3, "Caja": 1 },
-    "Set Recuerdo":    { "Cadena collar": 1, "Pulsera base": 1, "Dije": 4, "Caja": 1 }
+    "Collar":          { "Cadena collar": 1, "Caja empaque": 1, "Sticker logo": 1 },
+    "Pulsera 1 dije":  { "Dije manilla 12mm": 1, "Caja empaque": 1, "Sticker logo": 1 },
+    "Pulsera 2 dijes": { "Dije manilla 12mm": 2, "Caja empaque": 1, "Sticker logo": 1 },
+    "Pulsera 3 dijes": { "Dije manilla 12mm": 3, "Caja empaque": 1, "Sticker logo": 1 },
+    "Set Recuerdo":    { "Cadena collar": 1, "Dije manilla 12mm": 3, "Caja empaque": 1, "Sticker logo": 1 }
   }
 };
