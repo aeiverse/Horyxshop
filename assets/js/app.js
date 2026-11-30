@@ -189,8 +189,8 @@
   function applyModeTexts() {
     const d = state.settings.deliveryDate;
     if (isPreorder()) {
-      $("#announce-text").textContent = `Preventa · Entregas desde el ${d} · Unidades limitadas`;
-      $("#products-lead").textContent = `Primera producción limitada. Reserva hoy y recibe a partir del ${d}.`;
+      $("#announce-text").textContent = `Preventa de Navidad · Entregas desde el ${d} · Unidades limitadas`;
+      $("#products-lead").textContent = `Pedidos de Navidad abiertos. Reserva hoy y recibe tu pieza a partir del ${d}.`;
       $("#how-delivery").textContent = `Despachamos a toda Colombia a partir del ${d}.`;
       $("#faq-delivery").textContent = `Esta es una preventa: empezamos a despachar el ${d}, en el orden en que se confirmaron los pagos.`;
       $("#terms-text").textContent = `Entiendo que es una preventa y mi pedido se despacha a partir del ${d}, una vez confirmado el pago.`;
