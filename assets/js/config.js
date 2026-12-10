@@ -33,7 +33,7 @@ window.HORYX_CONFIG = {
 
   // "preventa" o "tienda"
   mode: "preventa",
-  deliveryDate: "15 de diciembre",
+  deliveryDate: "18 de diciembre",
   turnaround: "5 a 7 días hábiles", // se usa cuando mode = "tienda"
 
   // Se muestra "Quedan X" cuando el disponible es igual o menor a esto.
@@ -42,25 +42,18 @@ window.HORYX_CONFIG = {
   // Envío: valor fijo en la ciudad local; resto del país contraentrega.
   shipping: {
     localCity: "Manizales",
-    localCost: 5000,
+    localCost: 6000,
     note: "Fuera de Manizales el envío es contraentrega: lo pagas a la transportadora al recibir."
   },
-
-  // Fotos / videos del hero. type: "image" | "video" | "placeholder"
-  hero: [
-    { type: "placeholder", caption: "Tu foto se convierte en recuerdo" },
-    { type: "placeholder", caption: "Cada dije se hace a mano" },
-    { type: "placeholder", caption: "Empacado para guardarse para siempre" }
-  ],
 
   // Catálogo de respaldo (precios en COP). Los códigos deben coincidir
   // con la columna "Código" de la pestaña Productos de la hoja.
   products: {
-    "Collar":          { price: 49900, available: 15, active: true },
-    "Pulsera 1 dije":  { price: 49900, available: 35, active: true },
-    "Pulsera 2 dijes": { price: 59800, available: 17, active: true },
-    "Pulsera 3 dijes": { price: 69700, available: 11, active: true },
-    "Set Recuerdo":    { price: 99900, available: 11, active: true }
+    "Collar":          { price: 47900, available: 15, active: true },
+    "Pulsera 1 dije":  { price: 47900, available: 35, active: true },
+    "Pulsera 2 dijes": { price: 57800, available: 17, active: true },
+    "Pulsera 3 dijes": { price: 67700, available: 11, active: true },
+    "Set Recuerdo":    { price: 95900, available: 11, active: true }
   },
 
   // Materiales que limitan la producción y cuánto usa cada producto

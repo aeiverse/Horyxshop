@@ -29,7 +29,7 @@ apps-script/Code.gs     Google Apps Script backend (paste into the spreadsheet)
    - Quién tiene acceso: *Cualquier persona*
 4. Authorize, then copy the URL that ends in `/exec`.
 5. Paste it into `appsScriptUrl` in `assets/js/config.js`.
-6. In the sheet, fill **Configuración**: `enlace_pago` (Nequi Negocios link) and `correo_notificaciones`. WhatsApp and shipping are already set: Manizales is $5.000 (`envio_ciudad_local`, `envio_costo_local`), and every other city is contraentrega.
+6. In the sheet, fill **Configuración**: `enlace_pago` (Nequi Negocios link) and `correo_notificaciones`. WhatsApp and shipping are already set: Manizales is $6.000 (`envio_ciudad_local`, `envio_costo_local`), and every other city is contraentrega.
 7. Optional: in the sheet's **HORYX** menu, choose *Activar revisión automática* to release expired reservations every hour.
 
 If you change `Code.gs` later, deploy it again (Implementar → Gestionar implementaciones → editar → Nueva versión) so the URL stays the same.

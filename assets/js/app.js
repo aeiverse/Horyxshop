@@ -13,7 +13,7 @@
     recipes: clone(CFG.recipes || {}),
     settings: {
       mode: CFG.mode || "preventa",
-      deliveryDate: CFG.deliveryDate || "15 de diciembre",
+      deliveryDate: CFG.deliveryDate || "18 de diciembre",
       turnaround: CFG.turnaround || "5 a 7 días hábiles",
       paymentUrl: CFG.paymentUrl || "",
       whatsapp: CFG.whatsapp || "",
@@ -33,9 +33,8 @@
       key: "collar",
       title: "Collar",
       codes: ["Collar"],
-      desc: "Cadena delicada con un dije que lleva la foto de tu mascota. Para tenerlo cerca del corazón.",
-      includes: ["1 dije con su foto", "Caja de regalo"],
-      label: "Foto del collar"
+      desc: "Cadena delicada de acero inoxidable con un dije personalizado con el retrato de tu mascota.",
+      label: "Collar HORYX con el retrato de una mascota"
     },
     {
       key: "set",
@@ -43,20 +42,27 @@
       codes: ["Set Recuerdo"],
       featured: true,
       badge: "El más elegido",
-      desc: "El collar y la pulsera de tres dijes juntos, con un precio especial.",
-      includes: ["Collar con 1 dije", "Pulsera con 3 dijes", "Caja de regalo"],
-      label: "Foto del set"
+      desc: "Conjunto de collar con cadena delicada de acero inoxidable y pulsera tejida, con un dije personalizado con el retrato de tu mascota.",
+      label: "Set Recuerdo: collar y pulsera HORYX"
     },
     {
       key: "pulsera",
       title: "Pulsera",
       codes: ["Pulsera 1 dije", "Pulsera 2 dijes", "Pulsera 3 dijes"],
       options: ["1 dije", "2 dijes", "3 dijes"],
-      desc: "Elige uno, dos o tres dijes: uno por cada compañero, o varias fotos del mismo.",
-      includes: ["Hasta 3 dijes con sus fotos", "Caja de regalo"],
-      label: "Foto de la pulsera"
+      desc: "Pulsera tejida con hasta tres dijes personalizados con el retrato de tu mascota. Puedes elegir entre varias fotos del mismo o uno por cada mascota.",
+      label: "Pulsera HORYX tejida con dijes"
     }
   ];
+
+  // Foto de cada producto
+  const IMG = {
+    "Collar": "assets/img/collar.jpg",
+    "Set Recuerdo": "assets/img/set-recuerdo.jpg",
+    "Pulsera 1 dije": "assets/img/pulsera-1-dije.jpg",
+    "Pulsera 2 dijes": "assets/img/pulsera-2-dijes.jpg",
+    "Pulsera 3 dijes": "assets/img/pulsera-3-dijes.jpg"
+  };
 
   const SHORT = {
     "Collar": "Collar · 1 dije",
@@ -189,45 +195,35 @@
   function applyModeTexts() {
     const d = state.settings.deliveryDate;
     if (isPreorder()) {
-      $("#announce-text").textContent = `Preventa de Navidad · Entregas desde el ${d} · Unidades limitadas`;
+      setAnnounce(`Preventa de Navidad · Unidades limitadas · Entregas desde el ${d}`);
       $("#products-lead").textContent = `Pedidos de Navidad abiertos. Reserva hoy y recibe tu pieza a partir del ${d}.`;
-      $("#how-delivery").textContent = `Despachamos a toda Colombia a partir del ${d}.`;
+      $("#how-delivery").textContent = `Realizamos los despachos a partir del ${d}.`;
       $("#faq-delivery").textContent = `Esta es una preventa: empezamos a despachar el ${d}, en el orden en que se confirmaron los pagos.`;
       $("#terms-text").textContent = `Entiendo que es una preventa y mi pedido se despacha a partir del ${d}, una vez confirmado el pago.`;
     } else {
       const t = state.settings.turnaround;
-      $("#announce-text").textContent = `Hecho a mano · Listo en ${t} · Envíos a toda Colombia`;
+      setAnnounce(`Hecho a mano · Listo en ${t} · Envíos a toda Colombia`);
       $("#products-lead").textContent = `Cada pieza se hace por encargo y está lista en ${t}.`;
       $("#how-delivery").textContent = `Tu pieza está lista en ${t} y la enviamos a toda Colombia.`;
       $("#faq-delivery").textContent = `Cada pieza se hace por encargo. Está lista en ${t} después de confirmar el pago y la foto.`;
       $("#terms-text").textContent = `Entiendo que mi pieza se elabora por encargo y está lista en ${t} después de confirmado el pago.`;
-      const ey = $("#piezas .eyebrow"); if (ey) ey.textContent = "Colección";
-      const pv = $("#preventa .eyebrow"); if (pv) pv.textContent = "Cómo funciona";
+      $("#how-title").textContent = "Cómo funciona";
     }
+    $("#ship-local-city").textContent = state.settings.localCity;
+    $("#ship-local-cost").textContent = money(state.settings.localCost);
   }
 
-  // ---------- Hero ----------
-  function renderHero() {
-    const media = $("#hero-media"), dots = $("#hero-dots");
-    const slides = (CFG.hero && CFG.hero.length) ? CFG.hero : [{ type: "placeholder", caption: "" }];
-    media.innerHTML = slides.map((s, i) => {
-      const cls = "hero-slide" + (i === 0 ? " active" : "");
-      if (s.type === "video") return `<div class="${cls}"><video src="${esc(s.src)}" ${s.poster ? `poster="${esc(s.poster)}"` : ""} autoplay muted loop playsinline></video></div>`;
-      if (s.type === "image") return `<div class="${cls}"><img src="${esc(s.src)}" alt="${esc(s.caption || "")}"></div>`;
-      return `<div class="${cls} placeholder"><span>${esc(s.caption ? "Video / foto · " + s.caption : "Video del proceso")}</span></div>`;
-    }).join("");
-    if (slides.length < 2) return;
-    dots.innerHTML = slides.map((_, i) => `<button aria-label="Ver imagen ${i + 1}" class="${i === 0 ? "active" : ""}"></button>`).join("");
-    let i = 0;
-    const go = n => {
-      i = n;
-      $$(".hero-slide", media).forEach((el, k) => el.classList.toggle("active", k === i));
-      $$("button", dots).forEach((el, k) => el.classList.toggle("active", k === i));
-    };
-    $$("button", dots).forEach((b, k) => b.addEventListener("click", () => { go(k); restart(); }));
-    let timer;
-    const restart = () => { clearInterval(timer); timer = setInterval(() => go((i + 1) % slides.length), 5500); };
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) restart();
+  // ---------- Banner superior (marquesina) ----------
+  function setAnnounce(text) {
+    const box = $("#announce"), track = $("#announce-track");
+    if (track._text === text) return;
+    track._text = text;
+    box.setAttribute("aria-label", text);
+    const parts = text.split(" · ");
+    const group = parts.map(p => `<span>${esc(p)}</span>`).join("");
+    // Dos mitades idénticas: la animación se mueve -50% y repite sin saltos.
+    const reps = 4;
+    track.innerHTML = group.repeat(reps * 2);
   }
 
   // ---------- Productos ----------
@@ -272,12 +268,11 @@
       const badge = cardOut ? `<span class="product-badge">Agotado</span>` : (card.badge ? `<span class="product-badge">${esc(card.badge)}</span>` : "");
       return `<article class="product ${card.featured ? "featured" : ""} ${cardOut ? "is-out" : ""}" data-card="${card.key}">
         ${badge}
-        <div class="media-ph" data-label="${esc(card.label)}"></div>
+        <div class="media-ph" data-label="${esc(card.label)}">${IMG[code] ? `<img src="${IMG[code]}" alt="${esc(card.label)}" loading="lazy">` : ""}</div>
         <div class="product-body">
           <h3>${esc(card.title)}</h3>
           <div class="price-row">${priceHtml}</div>
           <p class="product-desc">${esc(card.desc)}</p>
-          <ul class="includes">${card.includes.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
           ${options}
           <p class="stock-note ${note.cls}">${esc(note.text)}</p>
           ${btn}
@@ -350,7 +345,7 @@
     }
     const lines = entries.map(([code, qty]) => `
       <div class="line">
-        <div class="line-thumb"></div>
+        <div class="line-thumb"${IMG[code] ? ` style="background-image:url('${IMG[code]}')"` : ""}></div>
         <div>
           <h4>${esc(SHORT[code] || code)}</h4>
           <p class="meta">${money(price(code))} c/u</p>
@@ -584,6 +579,8 @@
     renderProducts();
     renderCart();
     renderFooter();
+    const wa = $("#wa-float");
+    if (wa) { wa.hidden = !state.settings.whatsapp; wa.href = waLink("Hola HORYX, quiero información sobre las piezas."); }
   }
 
   // ---------- Eventos ----------
@@ -629,7 +626,6 @@
   }
 
   bind();
-  renderHero();
   clampCart();
   renderAll();
   loadCatalog();
