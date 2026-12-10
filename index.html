@@ -25,22 +25,21 @@
 
     <header class="site-header" id="top">
       <div class="wrap header-inner">
-        <a href="#top" class="logo" aria-label="HORYX inicio">
-          <img src="assets/img/logo-horyx-negro.png" alt="HORYX" width="900" height="109">
+        <a href="#top" class="header-mark" aria-label="HORYX inicio">
+          <img src="assets/img/monograma-hx-negro.png" alt="HX" width="600" height="386">
         </a>
-        <nav class="nav" aria-label="Principal">
+        <nav class="nav" id="nav" aria-label="Principal">
           <a href="#preventa">Preventa</a>
           <a href="#piezas">Piezas</a>
           <a href="#preguntas">Preguntas</a>
         </nav>
         <div class="header-right">
-          <button class="cart-btn" id="cart-open" aria-label="Abrir carrito">
-            <span>Bolsa</span>
-            <span class="cart-count" id="cart-count">0</span>
-          </button>
-          <a href="#top" class="header-mark" aria-hidden="true" tabindex="-1">
-            <img src="assets/img/monograma-hx-negro.png" alt="" width="600" height="386">
+          <a href="#top" class="logo" aria-hidden="true" tabindex="-1">
+            <img src="assets/img/logo-horyx-negro.png" alt="" width="900" height="109">
           </a>
+          <button class="menu-btn" id="menu-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav">
+            <span></span><span></span><span></span>
+          </button>
         </div>
       </div>
     </header>
@@ -69,7 +68,6 @@
     <!-- PREVENTA -->
     <section class="section how" id="preventa">
       <div class="wrap">
-        <p class="eyebrow gold center">Nuestro proceso</p>
         <h2 class="center" id="how-title">Cómo funciona la preventa</h2>
         <div class="how-grid">
           <div><span class="step-n">1</span><h3>Reserva</h3><p>Elige tu pieza, personalízala y completa tus datos para realizar tu reserva.</p></div>
@@ -91,8 +89,7 @@
     <!-- PIEZAS -->
     <section class="section products" id="piezas">
       <div class="wrap">
-        <p class="eyebrow gold center">Elige</p>
-        <h2 class="center">Tu recuerdo</h2>
+        <h2 class="center">Elige tu recuerdo</h2>
         <p class="lead center" id="products-lead">Pedidos de Navidad abiertos. Reserva hoy y recibe tu pieza a partir del 18 de diciembre.</p>
 
         <div class="soldout-banner" id="soldout-banner" hidden>
@@ -107,8 +104,7 @@
     <!-- PREGUNTAS -->
     <section class="section faq" id="preguntas">
       <div class="wrap narrow">
-        <p class="eyebrow gold center">Preguntas frecuentes</p>
-        <h2 class="center">Lo que suelen preguntarnos</h2>
+        <h2 class="center">Preguntas frecuentes</h2>
         <details>
           <summary>¿Qué foto debo enviar?</summary>
           <p>Una foto clara, con buena luz, donde se vea bien la carita de tu mascota. Si no estás seguro, envíanos varias y te recomendamos la mejor.</p>
@@ -248,6 +244,11 @@
       </div>
     </div>
   </div>
+
+  <button class="cart-float" id="cart-open" aria-label="Abrir tu bolsa">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M5 8h14l-1.2 12H6.2L5 8Z"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg>
+    <span class="cart-count" id="cart-count">0</span>
+  </button>
 
   <a class="wa-float" id="wa-float" href="https://wa.me/573145123190" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
     <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M16.04 3C9.06 3 3.4 8.66 3.4 15.64c0 2.23.58 4.4 1.69 6.32L3.3 28.5l6.72-1.76a12.6 12.6 0 0 0 6.02 1.53h.01c6.98 0 12.64-5.66 12.64-12.64 0-3.38-1.32-6.55-3.7-8.94A12.56 12.56 0 0 0 16.04 3Zm0 23.14h-.01a10.5 10.5 0 0 1-5.35-1.47l-.38-.23-3.99 1.05 1.06-3.89-.25-.4a10.47 10.47 0 0 1-1.6-5.56c0-5.8 4.72-10.51 10.53-10.51 2.81 0 5.45 1.1 7.44 3.08a10.45 10.45 0 0 1 3.08 7.44c0 5.8-4.72 10.5-10.53 10.5Zm5.77-7.87c-.32-.16-1.87-.92-2.16-1.03-.29-.1-.5-.16-.71.16-.21.32-.82 1.03-1 1.24-.18.21-.37.24-.69.08-.32-.16-1.33-.49-2.54-1.57-.94-.84-1.57-1.87-1.76-2.19-.18-.32-.02-.49.14-.65.14-.14.32-.37.47-.55.16-.18.21-.32.32-.53.1-.21.05-.4-.03-.55-.08-.16-.71-1.71-.97-2.34-.26-.62-.52-.53-.71-.54h-.61c-.21 0-.55.08-.84.4-.29.32-1.1 1.08-1.1 2.63s1.13 3.05 1.29 3.26c.16.21 2.22 3.39 5.38 4.75.75.32 1.34.52 1.8.66.75.24 1.44.21 1.98.13.6-.09 1.87-.76 2.13-1.5.26-.74.26-1.37.18-1.5-.08-.13-.29-.21-.61-.37Z"/></svg>

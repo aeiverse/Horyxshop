@@ -24,7 +24,6 @@
     },
     cart: loadCart(),
     braceletChoice: "Pulsera 3 dijes",
-    view: {},
     photos: []
   };
 
@@ -64,8 +63,7 @@
     "Pulsera 2 dijes": "assets/img/pulsera-2-dijes.jpg",
     "Pulsera 3 dijes": "assets/img/pulsera-3-dijes.jpg"
   };
-  const BOX_IMG = "assets/img/caja-horyx.jpg";
-  const BOX_TEXT = "Incluye caja de regalo HORYX de 7,5 × 7,5 cm y 3 cm de alto.";
+
 
   const SHORT = {
     "Collar": "Collar · 1 dije",
@@ -237,13 +235,7 @@
   }
 
   function mediaHtml(card, code) {
-    const showBox = state.view[card.key] === "box";
-    const main = showBox ? BOX_IMG : IMG[code];
-    const alt = showBox ? "Caja de regalo HORYX, 7,5 × 7,5 × 3 cm" : card.label;
-    const thumb = (src, v, label) => `<button type="button" class="thumb ${(v === "box") === showBox ? "active" : ""}" data-view="${card.key}:${v}" aria-label="${label}" style="background-image:url('${src}')"></button>`;
-    return `<img src="${main}" alt="${esc(alt)}" loading="lazy">
-      ${showBox ? `<span class="box-size">7,5 × 7,5 × 3 cm</span>` : ""}
-      <div class="thumbs">${thumb(IMG[code], "product", "Ver la pieza")}${thumb(BOX_IMG, "box", "Ver la caja")}</div>`;
+    return IMG[code] ? `<img src="${IMG[code]}" alt="${esc(card.label)}" loading="lazy">` : "";
   }
 
   function renderProducts() {
@@ -286,7 +278,6 @@
           <h3>${esc(card.title)}</h3>
           <div class="price-row">${priceHtml}</div>
           <p class="product-desc">${esc(card.desc)}</p>
-          <p class="box-note">${esc(BOX_TEXT)}</p>
           ${options}
           <p class="stock-note ${note.cls}">${esc(note.text)}</p>
           ${btn}
@@ -604,10 +595,8 @@
       if (!t) return;
       if (t.dataset.add) {
         if (addToCart(t.dataset.add)) { openCart(); }
-      } else if (t.dataset.view) {
-        const [k, v] = t.dataset.view.split(":"); state.view[k] = v; renderProducts();
       } else if (t.dataset.choose) {
-        state.braceletChoice = t.dataset.choose; state.view.pulsera = "product"; renderProducts();
+        state.braceletChoice = t.dataset.choose; renderProducts();
       } else if (t.dataset.qty) {
         setQty(t.dataset.qty, (state.cart[t.dataset.qty] || 0) + Number(t.dataset.d));
       } else if (t.dataset.remove) {
@@ -626,6 +615,10 @@
       }
     });
     $("#cart-open").addEventListener("click", openCart);
+    const menuBtn = $("#menu-btn"), nav = $("#nav");
+    const setMenu = open => { nav.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open)); menuBtn.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú"); };
+    menuBtn.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+    $$("a", nav).forEach(a => a.addEventListener("click", () => setMenu(false)));
     $("#cart-close").addEventListener("click", closeCart);
     $("#scrim").addEventListener("click", closeCart);
     $$(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) closeModal(m); }));
