@@ -115,9 +115,10 @@ function saveOrder_(body) {
     // Envío: valor fijo en la ciudad local, contraentrega en el resto del país.
     var local = norm_(settings.envio_ciudad_local);
     var isLocal = local && norm_(c.ciudad).indexOf(local) !== -1;
-    var shipping = isLocal ? num_(settings.envio_costo_local) : 0;
-    var shippingType = isLocal ? "Local" : "Contraentrega";
-    var total = subtotal + shipping;
+    // Todos los envíos son pago contraentrega: no se suman al total que se paga en línea.
+    var shipping = 0;
+    var shippingType = isLocal ? "Contraentrega · " + settings.envio_ciudad_local + " $" + num_(settings.envio_costo_local).toLocaleString("es-CO") : "Contraentrega";
+    var total = subtotal;
 
     var sheet = SpreadsheetApp.getActive().getSheetByName(TAB.pedidos);
     var orderId = nextOrderId_(sheet);

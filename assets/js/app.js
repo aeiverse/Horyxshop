@@ -96,14 +96,14 @@
   function cartCount() { return Object.values(state.cart).reduce((a, b) => a + b, 0); }
   function subtotal(cart) { return Object.entries(cart || state.cart).reduce((s, [c, q]) => s + price(c) * q, 0); }
   function norm(t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
-  // Envío: valor fijo en la ciudad local; en el resto del país es contraentrega (lo paga el cliente a la transportadora).
+  // Envío: siempre pago contraentrega (no se suma al total). Manizales tiene valor fijo; el resto depende del destino.
   function shippingFor(city) {
-    const local = norm(state.settings.localCity);
-    if (city && local && norm(city).includes(local)) return { cost: state.settings.localCost, label: money(state.settings.localCost), cod: false };
     if (!city) return null;
-    return { cost: 0, label: "Contraentrega", cod: true };
+    const local = norm(state.settings.localCity);
+    if (local && norm(city).includes(local)) return { cost: 0, local: true, label: `${money(state.settings.localCost)} · pago contraentrega` };
+    return { cost: 0, local: false, label: "Pago contraentrega" };
   }
-  function shippingSummary() { return `${state.settings.localCity} ${money(state.settings.localCost)} · Resto del país: contraentrega`; }
+  function shippingSummary() { return `pago contraentrega. ${state.settings.localCity}: ${money(state.settings.localCost)}. Resto del país: según el destino`; }
   function hasBracelet(cart) { return Object.keys(cart || state.cart).some(c => c !== "Collar"); }
   function isPreorder() { return state.settings.mode !== "tienda"; }
 
@@ -279,6 +279,7 @@
           <div class="price-row">${priceHtml}</div>
           <p class="product-desc">${esc(card.desc)}</p>
           ${options}
+          ${card.key === "pulsera" ? `<p class="thread-note">Hilo delgado o grueso, en negro, rojo o rosado. Lo eliges al reservar.</p>` : ""}
           <p class="stock-note ${note.cls}">${esc(note.text)}</p>
           ${btn}
         </div>
@@ -375,7 +376,7 @@
     foot.innerHTML = `
       <div class="totals">
         <span class="grand">Subtotal</span><span class="grand">${money(sub)}</span>
-        <span class="note">Envío: ${esc(shippingSummary())}. ${esc(state.settings.shippingNote)}</span>
+        <span class="note">Envío: ${esc(shippingSummary())}.</span>
         ${isPreorder() ? `<span class="note">Preventa: entregas a partir del ${esc(state.settings.deliveryDate)}.</span>` : ""}
       </div>
       <button class="btn btn-dark block" id="go-checkout">${isPreorder() ? "Continuar con la reserva" : "Continuar"}</button>`;
@@ -412,9 +413,9 @@
       `<div><span>${q} × ${esc(SHORT[c] || c)}</span><span>${money(price(c) * q)}</span></div>`).join("") +
       `<div><span>Envío</span><span>${ship ? esc(ship.label) : "Según tu ciudad"}</span></div>` +
       `<div class="sum-total"><span>Total</span><span>${money(sub + (ship ? ship.cost : 0))}</span></div>`;
-    $("#ship-note").textContent = !ship ? `Envío en ${state.settings.localCity}: ${money(state.settings.localCost)}. Resto del país: contraentrega.`
-      : ship.cod ? "Envío contraentrega: pagas el envío a la transportadora al recibir, según la tarifa de tu ciudad."
-      : `Envío en ${state.settings.localCity}: ${money(ship.cost)}. Lo coordinamos contigo por WhatsApp.`;
+    $("#ship-note").textContent = !ship || !ship.local
+      ? `El envío es pago contraentrega: lo pagas al recibir tu paquete. ${state.settings.localCity}: ${money(state.settings.localCost)}. Resto del país: la tarifa depende del destino.`
+      : `Envío en ${state.settings.localCity}: ${money(state.settings.localCost)}, pago contraentrega: lo pagas al recibir tu paquete.`;
   }
 
   async function compressImage(file) {
@@ -467,10 +468,10 @@
       items: Object.entries(state.cart).map(([code, qty]) => ({ code, qty })),
       customer: { nombre: d.nombre, celular: d.celular, correo: d.correo, cedula: d.cedula, departamento: d.departamento, ciudad: d.ciudad, direccion: d.direccion },
       mascota: d.mascota,
-      hilo: hasBracelet() ? d.hilo : "",
+      hilo: hasBracelet() ? `${d.hilo} · ${d.grosor}` : "",
       notas: d.notas,
       photos: state.photos.map(p => ({ name: p.name, mime: p.mime, data: p.data })),
-      clientTotal: subtotal() + (shippingFor(d.ciudad) || { cost: 0 }).cost,
+      clientTotal: subtotal(),
       origen: location.href
     };
     const btn = $("#submit-btn");
@@ -511,9 +512,9 @@
   }
 
   function showDone(result, order) {
-    const total = result.total != null ? result.total : order.clientTotal;
-    const ship = shippingFor(order.customer.ciudad) || { cod: true };
-    const cod = result.shippingType ? result.shippingType === "Contraentrega" : ship.cod;
+    // El total a pagar online son solo las piezas: el envío siempre es contraentrega.
+    const total = order.clientTotal;
+    const ship = shippingFor(order.customer.ciudad) || { local: false };
     const lines = order.items.map(i => `${i.qty} × ${SHORT[i.code] || i.code}`).join("\n");
     const msg = `Hola HORYX, acabo de hacer mi reserva.\nPedido: ${result.orderId}\n${lines}\nTotal: ${money(total)}\nMascota: ${order.mascota}\n${order.hilo ? "Hilo: " + order.hilo + "\n" : ""}Nombre: ${order.customer.nombre}\n` +
       (result.offline ? `Ciudad: ${order.customer.ciudad}, ${order.customer.departamento}\nDirección: ${order.customer.direccion}\nCorreo: ${order.customer.correo}\nNotas: ${order.notas || "-"}\nTe envío las fotos de mi mascota y el comprobante de pago.` : "Te envío el comprobante de pago.");
@@ -536,7 +537,7 @@
       <ol class="steps-list">
         <li>Paga cada pieza con su botón de Nequi. ${missing ? "Te enviamos por WhatsApp el enlace de las piezas que no tienen botón." : ""}</li>
         <li>Envíanos los comprobantes por WhatsApp con tu número de pedido <strong>${esc(result.orderId)}</strong>${result.offline ? " y las fotos de tu mascota" : ""}.</li>
-        <li>${cod ? "El envío es contraentrega: lo pagas a la transportadora cuando recibes tu pedido." : `El envío en ${esc(state.settings.localCity)} (${money(state.settings.localCost)}) lo coordinamos contigo por WhatsApp.`}</li>
+        <li>${ship.local ? `El envío en ${esc(state.settings.localCity)} (${money(state.settings.localCost)}) es pago contraentrega: lo pagas al recibir tu paquete.` : "El envío es pago contraentrega: lo pagas al recibir tu paquete, según la tarifa de tu destino."}</li>
         <li>${isPreorder() ? `Tu reserva queda confirmada con el pago. Entregas a partir del ${esc(state.settings.deliveryDate)}.` : `Tu pieza estará lista en ${esc(state.settings.turnaround)}.`}</li>
       </ol>
       <div class="actions">

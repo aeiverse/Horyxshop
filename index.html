@@ -50,12 +50,12 @@
     <section class="hero">
       <div class="hero-figure">
         <picture>
-          <source srcset="assets/img/hero-horyx.webp" type="image/webp">
-          <img src="assets/img/hero-horyx.jpg" alt="Retratos de Horus y Onyx" width="1878" height="1056">
+          <source srcset="assets/img/hero-perros.webp" type="image/webp">
+          <img src="assets/img/hero-perros.png" alt="Retratos de Horus y Onyx" width="1510" height="948">
         </picture>
-        <p class="eyebrow hero-eyebrow">Hay vínculos que merecen <br class="br-mobile">algo más que recuerdos</p>
       </div>
       <div class="hero-content wrap center">
+        <p class="eyebrow hero-eyebrow">Hay vínculos que merecen algo más que recuerdos</p>
         <h1><span class="h1-line">En memoria de quienes</span> <em class="h1-line">nos enseñaron a amar.</em></h1>
         <p class="hero-sub">Collares y pulseras con el retrato de tu mascota, hechos a mano, uno por uno.</p>
         <div class="hero-actions">
@@ -76,11 +76,11 @@
           <div><span class="step-n">4</span><h3>Recibe</h3><p id="how-delivery">Realizamos los despachos a partir del 18 de diciembre.</p></div>
         </div>
         <div class="ship-info">
-          <h3>Información de envío</h3>
-          <p>El envío tiene un costo adicional:</p>
+          <h3>Información importante</h3>
+          <p>El envío tiene un costo adicional, el cual debes asumir al momento de recibir tu paquete.</p>
           <ul>
-            <li><span id="ship-local-city">Manizales</span>: <span id="ship-local-cost">$6.000</span>.</li>
-            <li>Resto del país: pago contraentrega. La tarifa depende del destino y de la transportadora.</li>
+            <li><span id="ship-local-city">Manizales</span>: <span id="ship-local-cost">$6.000</span>, pago contraentrega.</li>
+            <li>Resto del país: la tarifa depende del destino, pago contraentrega.</li>
           </ul>
         </div>
       </div>
@@ -123,11 +123,11 @@
         </details>
         <details>
           <summary>¿Hacen envíos a toda Colombia?</summary>
-          <p>Sí. En Manizales el envío cuesta $6.000. Para el resto del país enviamos con pago contraentrega: pagas el envío a la transportadora cuando recibes tu pedido, según la tarifa de tu ciudad.</p>
+          <p>Sí. Todos los envíos son pago contraentrega: pagas el envío cuando recibes tu paquete. En Manizales cuesta $6.000 y en el resto del país la tarifa depende del destino.</p>
         </details>
         <details>
           <summary>¿De qué material son las piezas?</summary>
-          <p>La cadena y los dijes son de acero inoxidable. Los dijes miden 12 mm y la pulsera se teje a mano en hilo negro, rojo o rosado. La foto de tu mascota va protegida bajo un cabujón de cristal sellado con resina.</p>
+          <p>La cadena y los dijes son de acero inoxidable. Las pulseras son tejidas en hilo trenzado. Los dijes son de 12mm y el retrato de tu mascota va protegido bajo un cabujón de cristal sellado con resina.</p>
         </details>
         <details>
           <summary>¿Cómo cuido mi pieza?</summary>
@@ -140,8 +140,8 @@
           </ul>
         </details>
         <details>
-          <summary>¿Puedo elegir el color del hilo de la pulsera?</summary>
-          <p>Sí. Al hacer tu reserva eliges entre negro, rojo o rosado.</p>
+          <summary>¿Puedo elegir el hilo de la pulsera?</summary>
+          <p>Sí. Al hacer tu reserva eliges el color (negro, rojo o rosado) y el grosor (delgado o grueso).</p>
         </details>
       </div>
     </section>
@@ -186,13 +186,21 @@
               <input type="file" name="fotos" id="photos" accept="image/*" multiple>
             </label>
             <div class="photo-previews" id="photo-previews"></div>
-            <label id="hilo-field" hidden>Color del hilo de la pulsera
-              <select name="hilo" id="hilo">
-                <option value="Negro">Negro</option>
-                <option value="Rojo">Rojo</option>
-                <option value="Rosado">Rosado</option>
-              </select>
-            </label>
+            <div class="row2" id="hilo-field" hidden>
+              <label>Color del hilo
+                <select name="hilo" id="hilo">
+                  <option value="Negro">Negro</option>
+                  <option value="Rojo">Rojo</option>
+                  <option value="Rosado">Rosado</option>
+                </select>
+              </label>
+              <label>Grosor del hilo
+                <select name="grosor" id="grosor">
+                  <option value="Delgado">Delgado</option>
+                  <option value="Grueso">Grueso</option>
+                </select>
+              </label>
+            </div>
             <label>Notas <span class="hint">Qué foto va en cada dije, detalles que quieras contarnos</span>
               <textarea name="notas" rows="2"></textarea>
             </label>

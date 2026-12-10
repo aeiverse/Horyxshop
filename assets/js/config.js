@@ -39,11 +39,11 @@ window.HORYX_CONFIG = {
   // Se muestra "Quedan X" cuando el disponible es igual o menor a esto.
   lowStockThreshold: 5,
 
-  // Envío: valor fijo en la ciudad local; resto del país contraentrega.
+  // Envío: siempre pago contraentrega. Valor fijo en la ciudad local; resto del país según el destino.
   shipping: {
     localCity: "Manizales",
     localCost: 6000,
-    note: "Fuera de Manizales el envío es contraentrega: lo pagas a la transportadora al recibir."
+    note: "Todos los envíos son pago contraentrega: lo pagas al recibir tu paquete."
   },
 
   // Catálogo de respaldo (precios en COP). Los códigos deben coincidir
