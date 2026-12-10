@@ -35,7 +35,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; margin: 0 0 .5em; letter-spacing: .005em; }
 h1 { font-size: clamp(2.6rem, 6vw, 4.8rem); font-weight: 300; }
 h2 { font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 300; }
-.section h2 { font-family: var(--sans); font-size: clamp(1.15rem, 2.2vw, 1.6rem); font-weight: 400; letter-spacing: .28em; text-transform: uppercase; color: var(--ink); line-height: 1.4; padding-left: .28em; }
+.section h2 { font-family: var(--sans); font-size: clamp(1.6rem, 3.4vw, 2.6rem); font-weight: 300; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); line-height: 1.4; padding-left: .16em; }
 h3 { font-size: 1.45rem; }
 p { margin: 0 0 1em; }
 em { font-style: italic; }
@@ -107,6 +107,8 @@ section[id] { scroll-margin-top: 110px; }
 .hero-eyebrow { position: absolute; top: 0; left: 0; right: 0; margin: 0 auto; padding: clamp(14px, 2.6vw, 36px) 24px 0; text-align: center; color: var(--white); }
 .hero-content { padding-top: 44px; padding-bottom: 64px; }
 .hero-content h1 em { color: #e6dccb; }
+.h1-line { display: block; white-space: nowrap; }
+.br-mobile { display: none; }
 .hero-sub { max-width: 460px; margin: 0 auto 1em; color: rgba(255,255,255,.82); font-size: 1.05rem; }
 .hero-actions { display: flex; align-items: center; justify-content: center; gap: 32px; flex-wrap: wrap; margin-top: 2rem; }
 
@@ -289,6 +291,8 @@ input[type=file] { padding: .65em; font-size: .85rem; }
   .header-right { gap: 14px; }
   .header-mark img { height: 24px; }
   .hero-content { padding-top: 40px; }
+  .br-mobile { display: inline; }
+  .hero-content h1 { font-size: clamp(1.7rem, 9.2vw, 2.6rem); }
   .hero-eyebrow { font-size: .6rem; letter-spacing: .2em; padding: 10px 28px 0; line-height: 1.5; }
   .ship-info { padding: 22px 20px; }
   .wa-float { right: 14px; bottom: 14px; width: 52px; height: 52px; }
