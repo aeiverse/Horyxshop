@@ -24,6 +24,7 @@
     },
     cart: loadCart(),
     braceletChoice: "Pulsera 3 dijes",
+    view: {},
     photos: []
   };
 
@@ -63,6 +64,8 @@
     "Pulsera 2 dijes": "assets/img/pulsera-2-dijes.jpg",
     "Pulsera 3 dijes": "assets/img/pulsera-3-dijes.jpg"
   };
+  const BOX_IMG = "assets/img/caja-horyx.jpg";
+  const BOX_TEXT = "Incluye caja de regalo HORYX de 7,5 × 7,5 cm y 3 cm de alto.";
 
   const SHORT = {
     "Collar": "Collar · 1 dije",
@@ -71,7 +74,7 @@
     "Pulsera 3 dijes": "Pulsera · 3 dijes",
     "Set Recuerdo": "Set Recuerdo"
   };
-  const DIJES = { "Collar": 1, "Pulsera 1 dije": 1, "Pulsera 2 dijes": 2, "Pulsera 3 dijes": 3, "Set Recuerdo": 4 };
+  const DIJES = { "Collar": 1, "Pulsera 1 dije": 1, "Pulsera 2 dijes": 2, "Pulsera 3 dijes": 3, "Set Recuerdo": 2 };
 
   const DEPARTAMENTOS = ["Amazonas", "Antioquia", "Arauca", "Atlántico", "Bogotá D.C.", "Bolívar", "Boyacá", "Caldas", "Caquetá", "Casanare", "Cauca", "Cesar", "Chocó", "Córdoba", "Cundinamarca", "Guainía", "Guaviare", "Huila", "La Guajira", "Magdalena", "Meta", "Nariño", "Norte de Santander", "Putumayo", "Quindío", "Risaralda", "San Andrés y Providencia", "Santander", "Sucre", "Tolima", "Valle del Cauca", "Vaupés", "Vichada"];
 
@@ -233,6 +236,16 @@
     return { cls: "", text: isPreorder() ? "Disponible en preventa" : "Disponible" };
   }
 
+  function mediaHtml(card, code) {
+    const showBox = state.view[card.key] === "box";
+    const main = showBox ? BOX_IMG : IMG[code];
+    const alt = showBox ? "Caja de regalo HORYX, 7,5 × 7,5 × 3 cm" : card.label;
+    const thumb = (src, v, label) => `<button type="button" class="thumb ${(v === "box") === showBox ? "active" : ""}" data-view="${card.key}:${v}" aria-label="${label}" style="background-image:url('${src}')"></button>`;
+    return `<img src="${main}" alt="${esc(alt)}" loading="lazy">
+      ${showBox ? `<span class="box-size">7,5 × 7,5 × 3 cm</span>` : ""}
+      <div class="thumbs">${thumb(IMG[code], "product", "Ver la pieza")}${thumb(BOX_IMG, "box", "Ver la caja")}</div>`;
+  }
+
   function renderProducts() {
     const grid = $("#product-grid");
     grid.innerHTML = CARDS.map(card => {
@@ -249,7 +262,7 @@
       if (!cardOut && n <= 0 && stockOf(code) > 0) note = { cls: "low", text: "Sin más unidades con lo que ya tienes en tu bolsa" };
       let priceHtml = `<span class="price">${money(price(code))}</span>`;
       if (card.key === "set") {
-        const separate = price("Collar") + price("Pulsera 3 dijes");
+        const separate = price("Collar") + price("Pulsera 1 dije");
         const save = separate - price(code);
         if (save > 0) priceHtml += `<span class="price-old">${money(separate)}</span><span class="saving">Ahorras ${money(save)}</span>`;
       }
@@ -268,11 +281,12 @@
       const badge = cardOut ? `<span class="product-badge">Agotado</span>` : (card.badge ? `<span class="product-badge">${esc(card.badge)}</span>` : "");
       return `<article class="product ${card.featured ? "featured" : ""} ${cardOut ? "is-out" : ""}" data-card="${card.key}">
         ${badge}
-        <div class="media-ph" data-label="${esc(card.label)}">${IMG[code] ? `<img src="${IMG[code]}" alt="${esc(card.label)}" loading="lazy">` : ""}</div>
+        <div class="media-ph" data-label="${esc(card.label)}">${mediaHtml(card, code)}</div>
         <div class="product-body">
           <h3>${esc(card.title)}</h3>
           <div class="price-row">${priceHtml}</div>
           <p class="product-desc">${esc(card.desc)}</p>
+          <p class="box-note">${esc(BOX_TEXT)}</p>
           ${options}
           <p class="stock-note ${note.cls}">${esc(note.text)}</p>
           ${btn}
@@ -300,35 +314,33 @@
     saveCart(); renderAll();
   }
 
-  // Sugerencia del set: siempre intentamos mover al cliente hacia el Set Recuerdo.
+  // Sugerencia del set (collar + pulsera de 1 dije): siempre intentamos mover al cliente hacia el Set Recuerdo.
   function bundleSuggestion() {
-    const SET = "Set Recuerdo";
+    const SET = "Set Recuerdo", P1 = "Pulsera 1 dije";
     if (!state.products[SET] || state.products[SET].active === false) return null;
-    const pulseras = ["Pulsera 3 dijes", "Pulsera 2 dijes", "Pulsera 1 dije"].filter(c => state.cart[c]);
-    const hasCollar = !!state.cart["Collar"];
-    let swap = null;
-    if (hasCollar && pulseras.length) swap = { remove: ["Collar", pulseras[0]] };
-    else if (hasCollar) swap = { remove: ["Collar"] };
-    else if (pulseras.length) swap = { remove: [pulseras[0]] };
-    if (!swap) return null;
+    const hasCollar = !!state.cart["Collar"], hasP1 = !!state.cart[P1];
+    const hasOtherBracelet = !!(state.cart["Pulsera 2 dijes"] || state.cart["Pulsera 3 dijes"]);
+    let remove;
+    if (hasCollar && hasP1) remove = ["Collar", P1];
+    else if (hasCollar && !hasOtherBracelet) remove = ["Collar"];
+    else if (hasP1) remove = [P1];
+    else return null;
 
     const next = Object.assign({}, state.cart);
-    swap.remove.forEach(c => { next[c]--; if (next[c] <= 0) delete next[c]; });
+    remove.forEach(c => { next[c]--; if (next[c] <= 0) delete next[c]; });
     next[SET] = (next[SET] || 0) + 1;
     if (!cartFeasible(next)) return null;
 
-    const before = swap.remove.reduce((s, c) => s + price(c), 0);
+    const before = remove.reduce((s, c) => s + price(c), 0);
     const diff = price(SET) - before;
-    const extraDijes = DIJES[SET] - swap.remove.reduce((s, c) => s + DIJES[c], 0);
-    const separate = price("Collar") + price("Pulsera 3 dijes");
+    const separate = price("Collar") + price(P1);
     let msg;
-    if (swap.remove.length === 2 && diff <= 0) {
-      msg = `Tu collar y tu pulsera juntos como Set Recuerdo te cuestan ${money(-diff || 0)} menos` + (extraDijes > 0 ? ` y recibes ${extraDijes} ${extraDijes === 1 ? "dije adicional" : "dijes adicionales"}.` : ".");
-      if (diff === 0) msg = `Por el mismo precio, el Set Recuerdo te da ${extraDijes} ${extraDijes === 1 ? "dije más" : "dijes más"}.`;
-    } else if (swap.remove.length === 2) {
-      msg = `Por solo ${money(diff)} más, cámbialos por el Set Recuerdo y recibe ${extraDijes} ${extraDijes === 1 ? "dije adicional" : "dijes adicionales"}.`;
+    if (remove.length === 2) {
+      if (diff >= 0) return null;
+      msg = `Tu collar y tu pulsera juntos como Set Recuerdo te cuestan ${money(-diff)} menos.`;
     } else {
-      const which = swap.remove[0] === "Collar" ? "la pulsera de 3 dijes" : "el collar";
+      if (diff <= 0) return null;
+      const which = remove[0] === "Collar" ? "la pulsera" : "el collar";
       msg = `Agrega ${which} por solo ${money(diff)} más con el Set Recuerdo. Por separado costaría ${money(separate)}.`;
     }
     return { next, msg };
@@ -592,8 +604,10 @@
       if (!t) return;
       if (t.dataset.add) {
         if (addToCart(t.dataset.add)) { openCart(); }
+      } else if (t.dataset.view) {
+        const [k, v] = t.dataset.view.split(":"); state.view[k] = v; renderProducts();
       } else if (t.dataset.choose) {
-        state.braceletChoice = t.dataset.choose; renderProducts();
+        state.braceletChoice = t.dataset.choose; state.view.pulsera = "product"; renderProducts();
       } else if (t.dataset.qty) {
         setQty(t.dataset.qty, (state.cart[t.dataset.qty] || 0) + Number(t.dataset.d));
       } else if (t.dataset.remove) {

@@ -53,7 +53,7 @@ window.HORYX_CONFIG = {
     "Pulsera 1 dije":  { price: 47900, available: 35, active: true },
     "Pulsera 2 dijes": { price: 57800, available: 17, active: true },
     "Pulsera 3 dijes": { price: 67700, available: 11, active: true },
-    "Set Recuerdo":    { price: 95900, available: 11, active: true }
+    "Set Recuerdo":    { price: 85900, available: 11, active: true }
   },
 
   // Materiales que limitan la producción y cuánto usa cada producto
@@ -69,6 +69,6 @@ window.HORYX_CONFIG = {
     "Pulsera 1 dije":  { "Dije manilla 12mm": 1, "Caja empaque": 1, "Sticker logo": 1 },
     "Pulsera 2 dijes": { "Dije manilla 12mm": 2, "Caja empaque": 1, "Sticker logo": 1 },
     "Pulsera 3 dijes": { "Dije manilla 12mm": 3, "Caja empaque": 1, "Sticker logo": 1 },
-    "Set Recuerdo":    { "Cadena collar": 1, "Dije manilla 12mm": 3, "Caja empaque": 1, "Sticker logo": 1 }
+    "Set Recuerdo":    { "Cadena collar": 1, "Dije manilla 12mm": 1, "Caja empaque": 1, "Sticker logo": 1 }
   }
 };

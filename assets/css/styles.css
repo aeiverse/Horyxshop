@@ -141,6 +141,11 @@ section[id] { scroll-margin-top: 110px; }
 .product-body { padding: 28px 28px 32px; display: flex; flex-direction: column; flex: 1; }
 .product-body h3 { margin-bottom: .2em; }
 .product-desc { color: var(--ink-soft); font-size: .93rem; }
+.box-note { color: var(--muted); font-size: .82rem; margin-top: -.4em; }
+.product .thumbs { position: absolute; left: 14px; bottom: 14px; z-index: 2; display: flex; gap: 8px; }
+.product .thumb { width: 46px; height: 46px; padding: 0; border: 1px solid rgba(255,255,255,.7); background: #eee center / cover no-repeat; opacity: .75; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.product .thumb.active { border: 2px solid var(--white); opacity: 1; }
+.product .box-size { position: absolute; right: 14px; bottom: 14px; z-index: 2; background: rgba(20,20,20,.78); color: var(--white); font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; padding: .55em 1em; }
 .price-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: .2em 0 1em; }
 .price { font-family: var(--serif); font-size: 1.6rem; }
 .price-old { color: var(--muted); text-decoration: line-through; font-size: .95rem; }
