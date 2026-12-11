@@ -93,8 +93,8 @@
         <p class="lead center" id="products-lead">Pedidos de Navidad abiertos. Reserva hoy y recibe tu pieza a partir del 18 de diciembre.</p>
 
         <div class="soldout-banner" id="soldout-banner" hidden>
-          <p><strong>La preventa está agotada.</strong> Estamos preparando una nueva producción. Déjanos tus datos y te avisamos primero.</p>
-          <button class="btn btn-outline" data-waitlist="Todos">Avísame</button>
+          <p><strong>Las unidades de la preventa se agotaron.</strong> Déjanos tus datos y te contactamos para tomar tu pedido. La fecha de entrega se confirmará con la nueva producción.</p>
+          <button class="btn btn-outline" data-waitlist="Todos">Dejar mis datos</button>
         </div>
 
         <div class="product-grid" id="product-grid"><!-- render JS --></div>
@@ -240,14 +240,18 @@
     <div class="modal-card small">
       <button class="icon-btn modal-close" data-close aria-label="Cerrar">&times;</button>
       <div id="waitlist-view">
-        <p class="eyebrow gold">Nueva producción</p>
-        <h2 id="waitlist-title">Te avisamos primero</h2>
-        <p class="muted">Déjanos tus datos y te escribimos cuando haya nuevas unidades.</p>
+        <p class="eyebrow gold" id="waitlist-product">Agotado por ahora</p>
+        <h2 id="waitlist-title">Aparta tu pedido</h2>
+        <p class="muted">Las unidades de esta producción se agotaron. Déjanos tus datos y te contactamos por WhatsApp para tomar tu pedido. La fecha de entrega se confirmará con la nueva producción.</p>
         <form id="waitlist-form">
           <input type="hidden" name="producto">
           <label>Nombre<input name="nombre" required autocomplete="name"></label>
           <label>Celular (WhatsApp)<input name="celular" required inputmode="tel" autocomplete="tel"></label>
-          <button class="btn btn-dark block" type="submit">Avísame</button>
+          <label>Correo <span class="hint">Opcional</span><input name="correo" type="email" autocomplete="email"></label>
+          <label>Ciudad<input name="ciudad" autocomplete="address-level2"></label>
+          <label>¿Qué te gustaría pedir? <span class="hint">Opcional</span><textarea name="notas" rows="2" placeholder="Ej. Pulsera de 2 dijes en hilo negro"></textarea></label>
+          <p class="form-error" id="waitlist-error" role="alert"></p>
+          <button class="btn btn-dark block" type="submit" id="waitlist-btn">Dejar mis datos</button>
         </form>
       </div>
     </div>

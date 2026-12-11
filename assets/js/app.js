@@ -268,7 +268,7 @@
         return `<button type="button" data-choose="${esc(c)}" class="${c === code ? "selected" : ""}" ${out ? "disabled" : ""} aria-pressed="${c === code}">${esc(card.options[k])}<small>${money(price(c))}</small></button>`;
       }).join("")}</div>` : "";
       const btn = cardOut
-        ? `<button class="btn btn-outline block" data-waitlist="${esc(card.title)}">Avísame cuando vuelva</button>`
+        ? `<button class="btn btn-outline block" data-waitlist="${esc(card.title)}">Dejar mis datos</button>`
         : `<button class="btn ${card.featured ? "btn-gold" : "btn-dark"} block" data-add="${esc(code)}" ${n <= 0 ? "disabled" : ""}>${n <= 0 ? "Sin más unidades" : (isPreorder() ? "Reservar" : "Agregar a la bolsa")}</button>`;
       const badge = cardOut ? `<span class="product-badge">Agotado</span>` : (card.badge ? `<span class="product-badge">${esc(card.badge)}</span>` : "");
       return `<article class="product ${card.featured ? "featured" : ""} ${cardOut ? "is-out" : ""}" data-card="${card.key}">
@@ -285,7 +285,9 @@
         </div>
       </article>`;
     }).join("");
-    $("#soldout-banner").hidden = !allSoldOut();
+    const soldOut = allSoldOut();
+    $("#soldout-banner").hidden = !soldOut;
+    if (soldOut) $("#products-lead").textContent = "Las unidades de esta producción se agotaron. Déjanos tus datos y te contactamos para tomar tu pedido.";
   }
 
   // ---------- Carrito ----------
@@ -551,23 +553,32 @@
   function openWaitlist(product) {
     const f = $("#waitlist-form");
     f.reset(); f.producto.value = product || "";
-    $("#waitlist-view").querySelector("h2").textContent = "Te avisamos primero";
+    $("#waitlist-error").textContent = "";
+    $("#waitlist-product").textContent = product && product !== "Todos" ? `${product} · agotado por ahora` : "Agotado por ahora";
     openModal("#waitlist");
   }
   async function submitWaitlist(e) {
     e.preventDefault();
-    const d = formData(e.target);
-    const payload = { type: "waitlist", nombre: d.nombre, celular: d.celular, producto: d.producto, origen: location.href };
+    const form = e.target, err = $("#waitlist-error"), btn = $("#waitlist-btn");
+    err.textContent = "";
+    if (!form.checkValidity()) { err.textContent = "Escribe tu nombre y tu celular."; return; }
+    const d = formData(form);
+    const payload = { type: "waitlist", nombre: d.nombre, celular: d.celular, correo: d.correo, ciudad: d.ciudad, notas: d.notas, producto: d.producto, origen: location.href };
+    btn.disabled = true;
     try {
       if (CFG.appsScriptUrl) {
-        await fetch(CFG.appsScriptUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+        const res = await fetch(CFG.appsScriptUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+        const r = await res.json();
+        if (!r.ok) throw new Error(r.error || "");
       } else {
-        const wa = waLink(`Hola HORYX, quiero que me avisen cuando haya nuevas unidades (${d.producto}). Soy ${d.nombre}.`);
+        const wa = waLink(`Hola HORYX, quiero apartar un pedido (${d.producto}). Soy ${d.nombre}. ${d.notas || ""}`);
         if (wa) window.open(wa, "_blank");
       }
       closeModal($("#waitlist"));
-      toast("Listo. Te escribiremos cuando haya nuevas unidades.");
-    } catch (ex) { toast("No pudimos guardar tus datos. Intenta de nuevo."); }
+      toast("Listo. Te contactaremos para tomar tu pedido y confirmarte la fecha de entrega.");
+    } catch (ex) {
+      err.textContent = "No pudimos guardar tus datos. Intenta de nuevo o escríbenos por WhatsApp.";
+    } finally { btn.disabled = false; }
   }
 
   // ---------- Render general ----------

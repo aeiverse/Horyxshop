@@ -4,7 +4,9 @@
  * - GET  ?action=catalog  -> precios, disponibilidad, materiales y configuración.
  * - POST {type:"order"}   -> valida stock, guarda el pedido en "Pedidos",
  *                            guarda las fotos en Drive y avisa por correo.
- * - POST {type:"waitlist"}-> guarda el contacto en "Lista de espera".
+ * - POST {type:"waitlist"}-> guarda el contacto en "Lista de espera" y avisa por correo
+ *                            (cuando una pieza está agotada, la web deja de tomar pedidos
+ *                            y recoge los datos de quienes quieren pedir).
  *
  * Instalación: ver README.md del repositorio (sección "Conectar la hoja").
  */
@@ -237,9 +239,22 @@ function saveWaitlist_(body) {
     "Nombre": clean_(body.nombre),
     "Celular": phone_(body.celular),
     "Producto": clean_(body.producto),
+    "Correo": clean_(body.correo),
+    "Ciudad": clean_(body.ciudad),
+    "Notas": clean_(body.notas),
     "Estado": "Pendiente",
     "Origen": clean_(body.origen)
   });
+  var to = String(settings_().correo_notificaciones || "").trim();
+  if (to) {
+    var text = "Alguien quiere pedir una pieza agotada.\n\nNombre: " + clean_(body.nombre) +
+      "\nCelular: " + String(body.celular || "") + "\nCorreo: " + (body.correo || "-") +
+      "\nCiudad: " + (body.ciudad || "-") + "\nPieza: " + (body.producto || "-") +
+      "\nQuiere pedir: " + (body.notas || "-") +
+      "\n\nEscríbele por WhatsApp para tomar su pedido y confirmarle la fecha de entrega." +
+      "\n\nHoja: " + SpreadsheetApp.getActive().getUrl();
+    try { MailApp.sendEmail(to, "HORYX · Lista de espera: " + clean_(body.nombre), text); } catch (e) { console.warn(e); }
+  }
   return { ok: true };
 }
 
