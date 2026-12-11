@@ -18,11 +18,11 @@ window.HORYX_CONFIG = {
   // Enlace de pago Nequi (Wompi) de cada producto. Con la hoja conectada,
   // la columna "Enlace de pago" de la pestaña Productos tiene prioridad.
   payLinks: {
-    "Collar":          "https://checkout.nequi.wompi.co/l/6TSuqW",
-    "Pulsera 1 dije":  "https://checkout.nequi.wompi.co/l/H4P1S8",
-    "Pulsera 2 dijes": "https://checkout.nequi.wompi.co/l/z3KLMW",
-    "Pulsera 3 dijes": "https://checkout.nequi.wompi.co/l/U5FvAH",
-    "Set Recuerdo":    "https://checkout.nequi.wompi.co/l/ANLfDT"
+    "Collar":          "https://checkout.nequi.wompi.co/l/B7wVoM",
+    "Pulsera 1 dije":  "https://checkout.nequi.wompi.co/l/FrdHvB",
+    "Pulsera 2 dijes": "https://checkout.nequi.wompi.co/l/vLt0AB",
+    "Pulsera 3 dijes": "https://checkout.nequi.wompi.co/l/XCUnYH",
+    "Set Recuerdo":    "https://checkout.nequi.wompi.co/l/Hg1Vkb"
   },
 
   // WhatsApp del negocio, con indicativo y sin "+".
