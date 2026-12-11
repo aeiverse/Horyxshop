@@ -57,11 +57,11 @@
 
   // Foto de cada producto
   const IMG = {
-    "Collar": "assets/img/collar.jpg",
-    "Set Recuerdo": "assets/img/set-recuerdo.jpg",
-    "Pulsera 1 dije": "assets/img/pulsera-1-dije.jpg",
-    "Pulsera 2 dijes": "assets/img/pulsera-2-dijes.jpg",
-    "Pulsera 3 dijes": "assets/img/pulsera-3-dijes.jpg"
+    "Collar": "assets/img/collar.webp",
+    "Set Recuerdo": "assets/img/set-recuerdo.webp",
+    "Pulsera 1 dije": "assets/img/pulsera-1-dije.webp",
+    "Pulsera 2 dijes": "assets/img/pulsera-2-dijes.webp",
+    "Pulsera 3 dijes": "assets/img/pulsera-3-dijes.webp"
   };
 
 
@@ -238,6 +238,27 @@
     return IMG[code] ? `<img src="${IMG[code]}" alt="${esc(card.label)}" loading="lazy">` : "";
   }
 
+  // Datos estructurados para Google: precio y disponibilidad reales de cada pieza.
+  function updateStructuredData() {
+    const el = $("#ld-productos");
+    if (!el) return;
+    try {
+      const data = JSON.parse(el.textContent);
+      const S = "https://schema.org/";
+      const avail = codes => codes.every(c => stockOf(c) <= 0) ? S + "OutOfStock" : (isPreorder() ? S + "PreOrder" : S + "InStock");
+      data["@graph"].forEach(prod => {
+        const card = CARDS.find(c => (c.key === "pulsera" ? "Pulsera" : c.codes[0]) === prod.sku);
+        if (!card) return;
+        prod.offers.availability = avail(card.codes);
+        if (prod.offers["@type"] === "AggregateOffer") {
+          const prices = card.codes.map(price).filter(Boolean);
+          if (prices.length) { prod.offers.lowPrice = String(Math.min(...prices)); prod.offers.highPrice = String(Math.max(...prices)); }
+        } else if (price(card.codes[0])) prod.offers.price = String(price(card.codes[0]));
+      });
+      el.textContent = JSON.stringify(data);
+    } catch (e) { /* sin datos estructurados */ }
+  }
+
   function renderProducts() {
     const grid = $("#product-grid");
     grid.innerHTML = CARDS.map(card => {
@@ -285,6 +306,7 @@
         </div>
       </article>`;
     }).join("");
+    updateStructuredData();
     const soldOut = allSoldOut();
     $("#soldout-banner").hidden = !soldOut;
     if (soldOut) $("#products-lead").textContent = "Las unidades de esta producción se agotaron. Déjanos tus datos y te contactamos para tomar tu pedido.";
@@ -385,11 +407,11 @@
   }
 
   function openCart() {
-    $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden", "false");
+    $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden", "false"); $("#drawer").inert = false;
     $("#scrim").hidden = false; document.body.style.overflow = "hidden";
   }
   function closeCart() {
-    $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden", "true");
+    $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden", "true"); $("#drawer").inert = true;
     $("#scrim").hidden = true; document.body.style.overflow = "";
   }
 

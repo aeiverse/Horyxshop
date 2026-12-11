@@ -3,13 +3,13 @@
 :root {
   --ink: #141414;
   --ink-soft: #3a3836;
-  --muted: #7a756e;
+  --muted: #6b665f;
   --line: #e3ddd4;
   --paper: #f6f3ee;
   --paper-2: #efebe4;
   --white: #fffdfa;
   --gold: #a8916a;        /* acento: dorado champaña */
-  --gold-deep: #8a7553;
+  --gold-deep: #7d6a4b;
   --danger: #8c3b32;
   --serif: "Cormorant Garamond", "Times New Roman", serif;
   --sans: "Jost", "Helvetica Neue", Arial, sans-serif;
@@ -59,8 +59,8 @@ em { font-style: italic; }
 .btn-dark { background: var(--ink); color: var(--white); }
 .btn-dark:hover { background: #2b2926; }
 .btn-outline:hover { background: var(--ink); color: var(--white); }
-.btn-gold { background: var(--gold); border-color: var(--gold); color: var(--white); }
-.btn-gold:hover { background: var(--gold-deep); border-color: var(--gold-deep); }
+.btn-gold { background: var(--gold-deep); border-color: var(--gold-deep); color: var(--white); }
+.btn-gold:hover { background: #65553b; border-color: #65553b; }
 .btn-light { border-color: var(--white); color: var(--ink); background: var(--white); }
 .btn-light:hover { background: transparent; color: var(--white); }
 .btn.block { width: 100%; }
@@ -148,7 +148,7 @@ section[id] { scroll-margin-top: 110px; }
 .product.featured { outline: 1px solid var(--gold); }
 .product .media-ph { aspect-ratio: 4 / 5; background: var(--paper-2); }
 .product-badge { position: absolute; top: 16px; left: 16px; z-index: 2; background: var(--ink); color: var(--white); font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; padding: .55em 1em; }
-.product.featured .product-badge { background: var(--gold); }
+.product.featured .product-badge { background: var(--gold-deep); }
 .product-body { padding: 28px 28px 32px; display: flex; flex-direction: column; flex: 1; }
 .product-body h3 { margin-bottom: .2em; }
 .product-desc { color: var(--ink-soft); font-size: .93rem; }
