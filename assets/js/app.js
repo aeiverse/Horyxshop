@@ -312,15 +312,39 @@
     if (soldOut) $("#products-lead").textContent = "Las unidades de esta producción se agotaron. Déjanos tus datos y te contactamos para tomar tu pedido.";
   }
 
+  // ---------- Analítica (Google Tag Manager · dataLayer, formato GA4) ----------
+  // Sin datos personales: solo piezas, cantidades, valores y número de pedido.
+  function gaItems(cart) {
+    return Object.entries(cart).map(([code, qty]) => ({
+      item_id: code, item_name: code, item_brand: "HORYX",
+      item_category: code === "Collar" ? "Collares" : code === "Set Recuerdo" ? "Sets" : "Pulseras",
+      price: price(code), quantity: qty
+    }));
+  }
+  function track(event, params, cart) {
+    try {
+      const dl = (window.dataLayer = window.dataLayer || []);
+      if (cart) {
+        const items = gaItems(cart);
+        dl.push({ ecommerce: null });
+        dl.push(Object.assign({ event, ecommerce: Object.assign({ currency: "COP", value: items.reduce((s, i) => s + i.price * i.quantity, 0), items }, params || {}) }));
+      } else {
+        dl.push(Object.assign({ event }, params || {}));
+      }
+    } catch (_) {}
+  }
+
   // ---------- Carrito ----------
   function addToCart(code, qty) {
     qty = qty || 1;
     if (remaining(code) < qty) { toast("No quedan más unidades disponibles de esta pieza."); return false; }
     state.cart[code] = (state.cart[code] || 0) + qty;
     saveCart(); renderAll();
+    track("add_to_cart", null, { [code]: qty });
     return true;
   }
   function setQty(code, qty) {
+    const before = state.cart[code] || 0;
     if (qty <= 0) delete state.cart[code];
     else {
       const max = (state.cart[code] || 0) + remaining(code);
@@ -328,6 +352,9 @@
       if (qty > max) toast("No quedan más unidades disponibles.");
     }
     saveCart(); renderAll();
+    const after = state.cart[code] || 0;
+    if (after > before) track("add_to_cart", null, { [code]: after - before });
+    else if (after < before) track("remove_from_cart", null, { [code]: before - after });
   }
 
   // Sugerencia del set (collar + pulsera de 1 dije): siempre intentamos mover al cliente hacia el Set Recuerdo.
@@ -409,6 +436,7 @@
   function openCart() {
     $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden", "false"); $("#drawer").inert = false;
     $("#scrim").hidden = false; document.body.style.overflow = "hidden";
+    track("view_cart", null, state.cart);
   }
   function closeCart() {
     $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden", "true"); $("#drawer").inert = true;
@@ -430,6 +458,7 @@
     $("#form-error").textContent = "";
     $("#hilo-field").hidden = !hasBracelet();
     openModal("#checkout");
+    track("begin_checkout", null, state.cart);
   }
   function renderCheckoutSummary() {
     const sub = subtotal(), ship = shippingFor($("#ciudad") && $("#ciudad").value);
@@ -513,6 +542,8 @@
         result = { ok: true, orderId: "HX-" + Date.now().toString().slice(-6), total: order.clientTotal, offline: true };
       }
       showDone(result, order);
+      // "purchase" = reserva registrada; el pago por Nequi se confirma después por WhatsApp.
+      track("purchase", { transaction_id: String(result.orderId), shipping: 0 }, Object.assign({}, state.cart));
       state.cart = {}; saveCart(); state.photos = [];
       form.reset(); $("#photo-previews").innerHTML = "";
       renderAll();
@@ -548,7 +579,7 @@
       const url = payLink(i.code);
       if (!url) { missing = true; return ""; }
       const times = i.qty > 1 ? ` · ${i.qty} veces` : "";
-      return `<a class="btn btn-gold block" href="${esc(url)}" target="_blank" rel="noopener">Pagar ${esc(SHORT[i.code] || i.code)} · ${money(price(i.code))}${times}</a>`;
+      return `<a class="btn btn-gold block" href="${esc(url)}" target="_blank" rel="noopener" data-pay="${esc(i.code)}" data-order="${esc(result.orderId)}">Pagar ${esc(SHORT[i.code] || i.code)} · ${money(price(i.code))}${times}</a>`;
     }).join("");
     $("#checkout-form-view").hidden = true;
     const v = $("#checkout-done-view");
@@ -597,6 +628,7 @@
         if (wa) window.open(wa, "_blank");
       }
       closeModal($("#waitlist"));
+      track("generate_lead", { lead_source: "lista_de_espera", producto: d.producto || "Todos" });
       toast("Listo. Te contactaremos para tomar tu pedido y confirmarte la fecha de entrega.");
     } catch (ex) {
       err.textContent = "No pudimos guardar tus datos. Intenta de nuevo o escríbenos por WhatsApp.";
@@ -627,6 +659,8 @@
     document.addEventListener("click", e => {
       const t = e.target.closest("button, a");
       if (!t) return;
+      if (t.dataset.pay) track("click_pagar", { producto: t.dataset.pay, transaction_id: t.dataset.order, value: price(t.dataset.pay), currency: "COP" });
+      else if (/^https:\/\/wa\.me\//.test(t.getAttribute("href") || "")) track("click_whatsapp", { ubicacion: t.id === "wa-float" ? "boton_flotante" : "confirmacion_pedido" });
       if (t.dataset.add) {
         if (addToCart(t.dataset.add)) { openCart(); }
       } else if (t.dataset.choose) {
