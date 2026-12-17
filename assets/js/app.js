@@ -239,23 +239,34 @@
   }
 
   // Datos estructurados para Google: precio y disponibilidad reales de cada pieza.
+  // Mantiene los datos estructurados (Google / buscadores con IA) iguales a lo que se ve en la página.
   function updateStructuredData() {
+    const S = "https://schema.org/";
     const el = $("#ld-productos");
-    if (!el) return;
-    try {
+    if (el) try {
       const data = JSON.parse(el.textContent);
-      const S = "https://schema.org/";
-      const avail = codes => codes.every(c => stockOf(c) <= 0) ? S + "OutOfStock" : (isPreorder() ? S + "PreOrder" : S + "InStock");
       data["@graph"].forEach(prod => {
-        const card = CARDS.find(c => (c.key === "pulsera" ? "Pulsera" : c.codes[0]) === prod.sku);
-        if (!card) return;
-        prod.offers.availability = avail(card.codes);
-        if (prod.offers["@type"] === "AggregateOffer") {
-          const prices = card.codes.map(price).filter(Boolean);
-          if (prices.length) { prod.offers.lowPrice = String(Math.min(...prices)); prod.offers.highPrice = String(Math.max(...prices)); }
-        } else if (price(card.codes[0])) prod.offers.price = String(price(card.codes[0]));
+        const code = prod.sku, o = prod.offers;
+        if (!state.products[code]) return;
+        o.availability = stockOf(code) <= 0 ? S + "OutOfStock" : (isPreorder() ? S + "PreOrder" : S + "InStock");
+        if (price(code)) o.price = String(price(code));
+        if (Array.isArray(o.priceSpecification)) {
+          const old = price("Collar") + price("Pulsera 1 dije");
+          o.priceSpecification[0].price = o.price;
+          if (old > price(code)) o.priceSpecification[1].price = String(old); else delete o.priceSpecification;
+        }
       });
       el.textContent = JSON.stringify(data);
+    } catch (e) { /* sin datos estructurados */ }
+    const faq = $("#ld-faq");
+    if (faq) try {
+      const data = JSON.parse(faq.textContent);
+      data.mainEntity = $$("#preguntas details").map(d => ({
+        "@type": "Question",
+        name: $("summary", d).textContent.trim(),
+        acceptedAnswer: { "@type": "Answer", text: $$("p, li", d).map(x => x.textContent.trim()).filter(Boolean).join(" ") }
+      }));
+      faq.textContent = JSON.stringify(data);
     } catch (e) { /* sin datos estructurados */ }
   }
 
@@ -391,6 +402,7 @@
 
   function renderCart() {
     $("#cart-count").textContent = cartCount();
+    $("#cart-open").setAttribute("aria-label", `Abrir tu bolsa (${cartCount()} ${cartCount() === 1 ? "pieza" : "piezas"})`);
     const body = $("#cart-body"), foot = $("#cart-foot");
     const entries = Object.entries(state.cart);
     if (!entries.length) {
