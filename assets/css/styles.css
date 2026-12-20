@@ -76,7 +76,8 @@ em { font-style: italic; }
 .marquee-track span::after { content: "·"; padding-left: 2.2em; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .site-header { background: rgba(246,243,238,.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-section[id] { scroll-margin-top: 110px; }
+section[id], .product[data-card] { scroll-margin-top: 110px; }
+#piezas h2 { scroll-margin-top: 140px; }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 24px; }
 .logo { text-decoration: none; display: flex; align-items: center; }
 .logo img { height: 18px; width: auto; display: block; }

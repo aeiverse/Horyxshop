@@ -712,8 +712,33 @@
     $("#waitlist-form").addEventListener("submit", submitWaitlist);
   }
 
+  // ---------- Enlaces directos (anuncios) ----------
+  // horyxshop.com/?ir=piezas            -> abre en la sección de piezas
+  // horyxshop.com/?producto=set-recuerdo -> abre en esa pieza (y elige la pulsera correcta)
+  // Funciona aunque Meta/Google agreguen parámetros utm_ al enlace.
+  function deepLink() {
+    const q = new URLSearchParams(location.search);
+    const SLUGS = { "collar": "Collar", "set-recuerdo": "Set Recuerdo", "pulsera": "Pulsera 3 dijes",
+      "pulsera-1-dije": "Pulsera 1 dije", "pulsera-2-dijes": "Pulsera 2 dijes", "pulsera-3-dijes": "Pulsera 3 dijes" };
+    const code = SLUGS[(q.get("producto") || "").toLowerCase()];
+    const ir = (q.get("ir") || "").toLowerCase();
+    if (!code && ir !== "piezas" && location.hash !== "#piezas") return;
+    if (code && code.startsWith("Pulsera") && state.products[code]) { state.braceletChoice = code; renderProducts(); }
+    const card = code ? CARDS.find(c => c.codes.includes(code)) : null;
+    const target = () => (card && $(`[data-card="${card.key}"]`)) || $("#piezas h2") || $("#piezas");
+    const go = () => { const t = target(); if (t) t.scrollIntoView({ behavior: "auto", block: "start" }); };
+    go();
+    // Las fuentes y las imágenes pueden mover un poco la página: se ajusta al terminar de cargar,
+    // salvo que la persona ya se haya desplazado por su cuenta.
+    let moved = false;
+    const stop = () => { moved = true; };
+    ["wheel", "touchstart", "keydown"].forEach(ev => window.addEventListener(ev, stop, { once: true, passive: true }));
+    window.addEventListener("load", () => { if (!moved) go(); }, { once: true });
+  }
+
   bind();
   clampCart();
   renderAll();
+  deepLink();
   loadCatalog();
 })();
